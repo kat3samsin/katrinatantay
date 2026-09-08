@@ -2,7 +2,7 @@
 import { currentlyReading, readIn2026 } from '../data/reading';
 import { readingSceneLayout } from '../data/reading-scene';
 
-const sceneImage = '/images/library/reading-2026-floor-v6.webp';
+const sceneImage = '/images/library/reading-2026-floor-v8.webp';
 const books = [
   ...readIn2026.map(book => ({ ...book, progress: undefined, status: book.status })),
   ...currentlyReading.map(book => ({ ...book, status: 'Currently reading' })),
