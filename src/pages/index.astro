@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SquishySculpture from '../components/SquishySculpture.astro';
+import { currentlyReading, goodreadsReadingShelf } from '../data/reading';
 import { getPosts } from '../lib/wordpress';
 
 // Fetch latest posts from WordPress
@@ -164,12 +166,6 @@ const githubMonthPositions: GithubMonthLabel[] = githubMonthLabels.map((label, i
   column: getGithubWeekColumn(new Date(Date.UTC(githubContributionYear, index, 1))),
 }));
 
-// Currently Reading - shelf style
-const currentlyReading = [
-  { title: "World War Z: An Oral History of the Zombie War", author: "Max Brooks", isbn: "0307346609", progress: 0, pages: 342, color: "#240E06", gap: 30, tilt: 2 },
-  { title: "Odyssey", author: "Stephen Fry", isbn: "9780241486351", coverUrl: "https://cdn.penguin.co.uk/dam-assets/books/9780241486351/9780241486351-jacket-large.jpg", progress: 0, pages: 432, color: "#34758E", gap: 30, tilt: -2 },
-];
-
 // Helper functions for shelf
 const getThickness = (pages: number) => Math.min(60, Math.max(30, Math.floor(pages / 15)));
 const getHeight = (pages: number) => Math.min(180, Math.max(140, 120 + Math.floor(pages / 8)));
@@ -200,69 +196,107 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
 ---
 
 <Layout>
+  <script is:inline>
+    (() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const root = document.documentElement;
+      root.dataset.heroHighlight = 'pending';
+      const revealHighlight = () => { root.dataset.heroHighlight = 'drawn'; };
+      const onLoad = () => document.fonts.ready.then(revealHighlight, revealHighlight);
+
+      if (document.readyState === 'complete') onLoad();
+      else window.addEventListener('load', onLoad, { once: true });
+    })();
+  </script>
   <section class="home-cover" aria-labelledby="intro-title">
-    <div class="home-cover__mast">
-      <h1 id="intro-title">Katrina Tantay</h1>
-      <p class="home-subtitle">
-        Engineer. Product thinker. <span>AI whisperer.</span>
-      </p>
-    </div>
-    <div class="home-cover__brief">
-      <p>
-        I build AI-powered products that hold up in production.
-      </p>
-      <p>
-        At Automattic, I work across chat, image generation, agent systems, MCP tools,
-        and the platform infrastructure that supports them. My focus is bridging
-        product, engineering, and AI to create experiences that are useful and dependable.
-      </p>
-      <p>
-        I care about quality. The most interesting work starts after the demo:
-        understanding model behavior, polishing user experiences, improving accessibility,
-        testing, and handling the messy edge cases real users uncover.
-      </p>
-      <nav class="home-socials" aria-label="Contact and profile links">
-        <a href="mailto:hi@katrinatantay.com" aria-label="Email" title="Email">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-.4 4.25-7.06 4.41a1 1 0 0 1-1.08 0L4.4 8.25V6.5L12 11.25l7.6-4.75v1.75Z" />
-          </svg>
-        </a>
-        <a href="https://github.com/kat3samsin" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.69.83.57A12.01 12.01 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
-          </svg>
-        </a>
-        <a href="https://www.linkedin.com/in/katrinatantay/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13Zm1.78 13.02H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.23 0Z" />
-          </svg>
-        </a>
-      </nav>
+    <h1 id="intro-title">Katrina Tantay<span>.</span></h1>
+    <p class="hero-statement">I build <mark>AI products</mark> <span>at Automattic.</span></p>
+    <div class="hero-art">
+      <SquishySculpture />
     </div>
   </section>
 
-  <section class="profile-ledger" aria-label="Snapshot">
-    <div class="snapshot-strip__item">
-      <span>Now</span>
-      <strong>Automattic AI</strong>
-      <p>Applied AI Engineer</p>
-    </div>
-    <div class="snapshot-strip__item">
-      <span>Before</span>
-      <strong>WordPress VIP + Oracle</strong>
-      <p>Senior IC, manager, platform work</p>
-    </div>
-    <div class="snapshot-strip__item">
-      <span>Stack</span>
-      <strong>TypeScript to WordPress</strong>
-      <p>React, APIs, tests, accessibility</p>
-    </div>
-  </section>
-
-  <section id="cv" class="home-section section-grid">
+  <section id="work" class="home-section section-grid" aria-labelledby="work-title" data-scroll-reveal>
     <div class="section-intro">
-      <p class="section-label">CV</p>
-      <h2>Experience</h2>
+      <p class="section-label">Work</p>
+      <h2 id="work-title">At Automattic.</h2>
+    </div>
+    <div>
+      <p class="about-copy">
+        I build chat, image generation, and agent systems. My work spans product
+        decisions, user-facing features, and the infrastructure behind them.
+      </p>
+      <ul class="work-links" aria-label="Product announcements">
+        <li>
+          <a href="https://jetpack.com/resources/introducing-reader-chat-powered-by-jetpack-search/" class="text-link" target="_blank" rel="noopener">
+            Site Chat <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://wordpress.com/blog/2026/02/17/wordpress-ai-assistant/" class="text-link" target="_blank" rel="noopener">
+            WordPress AI Assistant <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+      <p class="work-links work-press">
+        <span>Press coverage</span>
+        <a href="https://techcrunch.com/2026/02/17/wordpress-com-adds-an-ai-assistant-that-can-edit-adjust-styles-create-images-and-more/" class="section-link" target="_blank" rel="noopener">
+          TechCrunch <span aria-hidden="true">↗</span>
+        </a>
+        <a href="https://www.theverge.com/tech/880223/wordpress-launches-ai-assistant" class="section-link" target="_blank" rel="noopener">
+          The Verge <span aria-hidden="true">↗</span>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section id="projects" class="home-section projects-section" data-scroll-reveal>
+    <div class="section-intro">
+      <p class="section-label">Personal projects</p>
+      <h2>Built out of curiosity.</h2>
+    </div>
+    <div class="project-list">
+      {projects.map((project) => (
+        <article class="project-row">
+          <h3>
+            <a href={project.url} target="_blank" rel="noopener">
+              {project.name}
+            </a>
+          </h3>
+          <div class="project-row__main">
+            <p>{project.summary}</p>
+            <div class="project-row__meta">
+              <div class="project-tags" aria-label={`${project.name} tags`}>
+                {project.tags.map((tag) => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+              <a href={project.url} target="_blank" rel="noopener" class="project-link">
+                {project.cta} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="home-section section-grid" aria-labelledby="approach-title" data-scroll-reveal>
+    <div class="section-intro">
+      <h2 id="approach-title">How I work.</h2>
+    </div>
+    <p class="about-copy">
+      I care about how AI behaves and how it feels to use. My work includes refining
+      the interface, improving accessibility, testing, and working through the edge
+      cases people run into.
+    </p>
+  </section>
+
+  <section id="cv" class="home-section section-grid" data-scroll-reveal>
+    <div class="section-intro">
+      <p class="section-label">Experience</p>
+      <h2>The path so far.</h2>
     </div>
     <div class="experience-list">
       {experience.map((job) => (
@@ -290,41 +324,10 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     </div>
   </section>
 
-  <section id="projects" class="home-section section-grid">
+  <section id="skills" class="home-section section-grid" data-scroll-reveal>
     <div class="section-intro">
-      <p class="section-label">Projects</p>
-      <h2>Personal builds</h2>
-    </div>
-    <div class="project-list">
-      {projects.map((project) => (
-        <article class="project-row">
-          <div class="project-row__main">
-            <h3>
-              <a href={project.url} target="_blank" rel="noopener">
-                {project.name}
-              </a>
-            </h3>
-            <p>{project.summary}</p>
-          </div>
-          <div class="project-row__meta">
-            <div class="project-tags" aria-label={`${project.name} tags`}>
-              {project.tags.map((tag) => (
-                <span class="tag">{tag}</span>
-              ))}
-            </div>
-            <a href={project.url} target="_blank" rel="noopener" class="project-link">
-              {project.cta}
-            </a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section id="skills" class="home-section section-grid">
-    <div class="section-intro">
-      <p class="section-label">Skills</p>
-      <h2>Tools and activity</h2>
+      <p class="section-label">Tools & activity</p>
+      <h2>Always building.</h2>
     </div>
     <div class="skills-stack">
       <div class="skill-cloud" aria-label="Skills">
@@ -347,7 +350,7 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
         </div>
         {githubContributions.length > 0 ? (
           <div class="github-activity__card">
-            <div class="github-calendar" role="group" aria-label="GitHub contribution activity for kat3samsin">
+            <div class="github-calendar" tabindex="0" role="group" aria-label="GitHub contribution activity for kat3samsin">
               <div class="github-calendar__inner">
                 <div class="github-calendar__months" aria-hidden="true">
                   {githubMonthPositions.map((month) => (
@@ -400,10 +403,10 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     </div>
   </section>
 
-  <section id="about" class="home-section section-grid">
+  <section id="about" class="home-section section-grid" data-scroll-reveal>
     <div class="section-intro">
-      <p class="section-label">About</p>
-      <h2>Off the laptop</h2>
+      <p class="section-label">A little more human</p>
+      <h2>Off the laptop.</h2>
     </div>
     <p class="about-copy">
       Outside of work, life revolves around my family and my mini human, my two cats,
@@ -416,14 +419,14 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     </p>
   </section>
 
-  <section class="home-section home-duo" aria-label="Writing and reading">
+  <section class="home-section home-duo" aria-label="Writing and reading" data-scroll-reveal>
     <div>
       <div class="section-heading-row">
         <div>
           <p class="section-label">Musings</p>
           <h2>Recent writing</h2>
         </div>
-        <a href="/musings" class="section-link">All musings</a>
+        <a href="/musings" class="section-link">All musings <span aria-hidden="true">↗</span></a>
       </div>
       {posts.length > 0 ? (
         <div class="post-list">
@@ -449,9 +452,10 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
           <p class="section-label">Library</p>
           <h2>Currently reading</h2>
         </div>
-        <a href="/library" class="section-link">My library</a>
+        <a href="/library" class="section-link">My library <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="home-shelf">
+      {currentlyReading.length > 0 ? (
+        <div class="home-shelf">
         {currentlyReading.map((book) => (
           <a
             href="/library"
@@ -462,9 +466,11 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
             <div class="home-book__3d">
               <div class="home-book__spine" style={`background: ${getSpineColor(book.color)}; color: ${getTextColor(muteColor(book.color))};`}>
                 <span class="home-book__title">{book.title}</span>
-                <div class="home-book__progress">
-                  <div class="home-book__progress-bar" style={`width: ${book.progress}%`}></div>
-                </div>
+                {book.progress !== undefined && (
+                  <div class="home-book__progress">
+                    <div class="home-book__progress-bar" style={`width: ${book.progress}%`}></div>
+                  </div>
+                )}
               </div>
               <img
                 class="home-book__cover"
@@ -475,8 +481,20 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
             </div>
           </a>
         ))}
-      </div>
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p>No books marked as currently reading on Goodreads.</p>
+          <a href={goodreadsReadingShelf} class="section-link" target="_blank" rel="noopener">My Goodreads shelf <span aria-hidden="true">↗</span></a>
+        </div>
+      )}
     </div>
   </section>
 
 </Layout>
+
+<script>
+  import { initScrollReveals } from '../lib/scroll-reveal';
+
+  initScrollReveals();
+</script>

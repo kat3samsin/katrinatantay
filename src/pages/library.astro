@@ -1,41 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-// Currently Reading - with page counts and cover-matched colors
-const currentlyReading = [
-  { title: "World War Z: An Oral History of the Zombie War", author: "Max Brooks", isbn: "0307346609", progress: 0, pages: 342, color: "#240E06", gap: 30, tilt: 2 },
-  { title: "Odyssey", author: "Stephen Fry", isbn: "9780241486351", coverUrl: "https://cdn.penguin.co.uk/dam-assets/books/9780241486351/9780241486351-jacket-large.jpg", progress: 0, pages: 432, color: "#34758E", gap: 30, tilt: -2 },
-];
-
-// Read in 2026
-const readIn2026 = [
-  { title: "The Last Town (Wayward Pines, #3)", author: "Blake Crouch", isbn: "1477872582", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1399508172i/20423680.jpg", pages: 294, color: "#6F4132", gap: 28, tilt: 3, status: "5 stars" },
-  { title: "Strange Pictures", author: "Uketsu", isbn: "9780063433090", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1728787087i/216670080.jpg", pages: 240, color: "#92C26B", gap: 26, tilt: -2, status: "4 stars" },
-  { title: "Wayward (Wayward Pines, #2)", author: "Blake Crouch", isbn: "1477808701", pages: 298, color: "#936155", gap: 28, tilt: -2, status: "5 stars" },
-  { title: "Pines (Wayward Pines, #1)", author: "Blake Crouch", isbn: "1612183956", pages: 307, color: "#233C49", gap: 28, tilt: 2, status: "4 stars" },
-  { title: "Healing Through Submission: A Faith Testimony", author: "Kirstin Aure", isbn: "", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1739424248i/227958662.jpg", pages: 69, color: "#3A5F73", gap: 22, tilt: 2, status: "Finished" },
-  { title: "Witchcraft for Wayward Girls", author: "Grady Hendrix", isbn: "9780593548981", pages: 496, color: "#4C4035", gap: 30, tilt: 2, status: "3 stars" },
-  { title: "The Keeper of Happy Endings", author: "Barbara Davis", isbn: "9781542021470", pages: 416, color: "#6C5343", gap: 30, tilt: 3, status: "4 stars" },
-  { title: "The Wedding People", author: "Alison Espach", isbn: "9781250899576", pages: 384, color: "#2B6F8A", gap: 30, tilt: 2, status: "5 stars" },
-  { title: "Where the Forest Meets the Stars", author: "Glendy Vanderah", isbn: "9781503904910", pages: 332, color: "#20394A", gap: 30, tilt: -2, status: "5 stars" },
-  { title: "Randomize (Forward collection)", author: "Andy Weir", isbn: "9781542044257", pages: 28, color: "#3E1E8D", gap: 24, tilt: 3, status: "Finished" },
-  { title: "Dear Debbie", author: "Freida McFadden", isbn: "9781464249624", pages: 327, color: "#64725F", gap: 30, tilt: 2, status: "4 stars" },
-  { title: "The Divorce", author: "Freida McFadden", isbn: "9781464249631", coverUrl: "https://www.freidamcfadden.com/wp-content/uploads/2026/01/cover-the-divorce.jpg", pages: 368, color: "#953872", gap: 32, tilt: -3, status: "3 stars" },
-  { title: "Dust", author: "Hugh Howey", isbn: "1490904387", pages: 464, color: "#30353B", gap: 34, tilt: 3, status: "4 stars" },
-  { title: "Shift", author: "Hugh Howey", isbn: "9780544839649", pages: 576, color: "#30353B", gap: 34, tilt: 3, status: "4 stars" },
-  { title: "WOOL", author: "Hugh Howey", isbn: "9780358447849", pages: 584, color: "#30353B", gap: 34, tilt: 2, status: "4 stars" },
-  { title: "The Stand", author: "Stephen King", isbn: "9780525616719", pages: 1152, color: "#3A2F2A", gap: 38, tilt: -2, status: "Finished" },
-  { title: "AI Engineering: Building Applications with Foundation Models", author: "Chip Huyen", isbn: "9781098166304", pages: 534, color: "#C1BDBA", gap: 34, tilt: 2, status: "Finished" },
-  { title: "Anxious People", author: "Fredrik Backman", isbn: "9781501160844", pages: 352, color: "#4ECDC4", gap: 30, tilt: 3, status: "Finished" },
-  { title: "The Housemaid Is Watching", author: "Freida McFadden", isbn: "9781464228711", pages: 336, color: "#8B0000", gap: 30, tilt: -2, status: "3.5 stars" },
-  { title: "The Housemaid's Secret", author: "Freida McFadden", isbn: "9781538742570", pages: 336, color: "#8B0000", gap: 30, tilt: 2, status: "3 stars" },
-  { title: "The Housemaid", author: "Freida McFadden", isbn: "9781538742570", pages: 300, color: "#8B0000", gap: 28, tilt: -3, status: "4 stars" },
-  { title: "Yellowface", author: "R.F. Kuang", isbn: "9780063250833", pages: 336, color: "#8B0000", gap: 30, tilt: 2, status: "4 stars" },
-  { title: "The Correspondent", author: "Virginia Evans", isbn: "9780593798430", pages: 300, color: "#8B4513", gap: 28, tilt: -2, status: "4 stars" },
-  { title: "His & Hers", author: "Alice Feeney", isbn: "9781250622198", pages: 336, color: "#C71585", gap: 30, tilt: 3, status: "4 stars" },
-  { title: "Light Bringer", author: "Pierce Brown", isbn: "9780425285978", pages: 672, color: "#D4AF37", gap: 35, tilt: -2, status: "5 stars" },
-  { title: "Dark Age", author: "Pierce Brown", isbn: "9780425285947", pages: 800, color: "#1C1C1C", gap: 38, tilt: 2, status: "4 stars" },
-];
+import { readIn2026 } from '../data/reading';
+import ReadingScene from '../components/ReadingScene.astro';
 
 // 2025 Five-Star Reads - All on one shelf
 const fiveStarReads = [
@@ -99,10 +65,6 @@ function isLightColor(hex: string): boolean {
   return luminance > 0.5;
 }
 const getTextColor = (color: string) => isLightColor(color) ? '#1a1a1a' : '#ffffff';
-const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
-  book.coverUrl ?? `https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg`;
-const getBookStatus = (book: { rating?: number; status?: string }) =>
-  book.status ?? `${'★'.repeat(book.rating ?? 0)}${'☆'.repeat(5 - (book.rating ?? 0))}`;
 
 const stats = {
   year: 2026,
@@ -115,15 +77,17 @@ const stats = {
 
 <Layout title="My Library - Katrina Tantay">
   <section>
-    <div class="mb-8">
-      <h1 class="text-2xl font-semibold mb-2" aria-label="My Library">Library</h1>
-      <p class="text-[var(--color-text-secondary)] text-sm mb-4">
+    <header class="page-heading">
+      <span class="page-heading__eyebrow">Away from the keyboard</span>
+      <h1>Library<span class="heading-dot">.</span></h1>
+      <p>
         A peek at what's on my shelf and the books that have shaped my year.
       </p>
-      <p class="text-[var(--color-text-secondary)] text-xs">
-        {stats.lastYear} books in 2025 · {stats.fiveStars} five-star reads · {stats.lifetime}+ lifetime
-      </p>
-    </div>
+    </header>
+
+    <ReadingScene />
+
+    <p class="shelf-hint">More from my shelves. Select a book to see its details.</p>
 
     <!-- Loading State -->
     <div id="shelf-loading" class="shelf-loading">
@@ -147,76 +111,8 @@ const stats = {
       document.getElementById('loading-text').textContent = randomMessage;
     </script>
 
-    <!-- Bookshelf - 3 Shelves -->
+    <!-- Earlier favorites and books to read next -->
     <div id="bookshelf-wrapper" class="bookshelf-wrapper bookshelf-wrapper--loading">
-        <!-- Shelf 1: Currently Reading -->
-        <div class="bookshelf-container">
-          <p class="shelf-label">Currently Reading</p>
-          <div class="shelf">
-            <div class="shelf__books shelf__books--left">
-              {currentlyReading.map((book) => (
-                <div
-                  class="book book--reading"
-                  data-title={book.title}
-                  data-author={book.author}
-                  data-isbn={book.isbn}
-                  data-cover={getCoverUrl(book)}
-                  data-progress={book.progress}
-                  data-status={`📖 Reading · ${book.progress}%`}
-                  style={`width: ${getThickness(book.pages)}px; height: ${getHeight(book.pages)}px; margin-right: ${book.gap}px; --tilt: ${book.tilt}deg;`}
-                >
-                  <div class="book__3d">
-                    <div class="book__spine" style={`background: ${getSpineColor(book.color)}; color: ${getTextColor(muteColor(book.color))};`}>
-                      <span class="book__title">{book.title}</span>
-                      <div class="book__progress">
-                        <div class="book__progress-bar" style={`width: ${book.progress}%`}></div>
-                      </div>
-                    </div>
-                    <img
-                      class="book__cover-peek"
-                      src={getCoverUrl(book)}
-                      alt={book.title}
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <!-- Shelf 2: Read in 2026 -->
-        <div class="bookshelf-container">
-          <p class="shelf-label">Read in 2026</p>
-          <div class="shelf">
-            <div class="shelf__books shelf__books--left">
-              {readIn2026.map((book) => (
-                <div
-                  class="book"
-                  data-title={book.title}
-                  data-author={book.author}
-                  data-isbn={book.isbn}
-                  data-cover={getCoverUrl(book)}
-                  data-status={getBookStatus(book)}
-                  style={`width: ${getThickness(book.pages)}px; height: ${getHeight(book.pages)}px; margin-right: ${book.gap}px; --tilt: ${book.tilt}deg;`}
-                >
-                  <div class="book__3d">
-                    <div class="book__spine" style={`background: ${getSpineColor(book.color)}; color: ${getTextColor(muteColor(book.color))};`}>
-                      <span class="book__title">{book.title}</span>
-                    </div>
-                    <img
-                      class="book__cover-peek"
-                      src={getCoverUrl(book)}
-                      alt={book.title}
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
         <!-- Shelf 3: Five Star Reads in 2025 -->
         <div class="bookshelf-container">
           <p class="shelf-label">Five Star Reads in 2025</p>
@@ -228,6 +124,7 @@ const stats = {
                   data-title={book.title}
                   data-author={book.author}
                   data-isbn={book.isbn}
+                  data-pages={book.pages}
                   data-status={book.favorite ? '🏆 2025 Favorite' : '★★★★★'}
                   style={`width: ${getThickness(book.pages)}px; height: ${getHeight(book.pages)}px; margin-right: ${book.gap}px; --tilt: ${book.tilt}deg;`}
                 >
@@ -259,6 +156,7 @@ const stats = {
                   data-title={book.title}
                   data-author={book.author}
                   data-isbn={book.isbn}
+                  data-pages={book.pages}
                   data-status="📚 TBR"
                   style={`width: ${getThickness(book.pages)}px; height: ${getHeight(book.pages)}px; margin-right: ${book.gap}px; --tilt: ${book.tilt}deg;`}
                 >
@@ -281,10 +179,9 @@ const stats = {
     </div>
 
     <!-- Book Modal -->
-    <div class="book-modal hidden" id="book-modal">
-      <div class="book-modal__backdrop" id="modal-backdrop"></div>
-      <div class="book-modal__content">
-        <button class="book-modal__close" id="modal-close" aria-label="Close">×</button>
+    <dialog class="book-modal" id="book-modal" aria-labelledby="panel-title" aria-describedby="panel-author">
+      <button type="button" class="book-modal__close" id="modal-close" aria-label="Close book details" autofocus>×</button>
+      <div class="book-modal__content" tabindex="0" role="region" aria-label="Book details">
         <div class="book-modal__book">
           <div class="book-modal__cover">
             <img src="" alt="" id="panel-img" />
@@ -300,10 +197,12 @@ const stats = {
             </div>
           </div>
           <p id="panel-status"></p>
+          <p id="panel-pages"></p>
           <p class="isbn-label">ISBN: <span id="panel-isbn"></span></p>
+          <a id="panel-link" target="_blank" rel="noopener noreferrer">View on Goodreads <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- Stats -->
     <div class="stats-row">
@@ -332,54 +231,106 @@ const stats = {
 </Layout>
 
 <style>
+  .heading-dot {
+    color: var(--color-accent);
+  }
+
+  .shelf-hint {
+    margin: 0 0 2rem;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
   /* Book Modal */
   .book-modal {
+    --book-overlay: rgb(10 12 10 / 76%);
+    --book-ink: #fff;
+    --book-ink-muted: rgb(255 255 255 / 72%);
+    --book-ink-faint: rgb(255 255 255 / 48%);
+    --book-shadow: rgb(0 0 0 / 42%);
+    --book-highlight: rgb(255 255 255 / 10%);
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 3.5rem 1rem;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .book-modal[open] {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem;
   }
 
-  .book-modal__backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(8px);
+  .book-modal::backdrop {
+    background: var(--book-overlay);
+    animation: book-backdrop-in var(--motion-fast) var(--ease-out) both;
+  }
+
+  .book-modal[data-closing]::backdrop {
+    animation: book-backdrop-out 300ms var(--ease-out) both;
+  }
+
+  @keyframes book-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes book-backdrop-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
   }
 
   .book-modal__content {
     position: relative;
     display: flex;
-    gap: 3rem;
-    max-width: 700px;
+    gap: clamp(2rem, 5vw, 4rem);
+    max-width: 820px;
     width: 100%;
-    max-height: 90vh;
+    max-height: calc(100dvh - 7rem);
+    padding: 1rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .book-modal__content:focus-visible {
+    outline: 2px solid var(--book-ink-faint);
+    outline-offset: 4px;
   }
 
   .book-modal__close {
     position: absolute;
-    top: -2rem;
-    right: 0;
-    width: 2.5rem;
-    height: 2.5rem;
+    top: 0.75rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.75rem;
-    color: rgba(255,255,255,0.7);
+    color: var(--book-ink-muted);
     background: transparent;
     border: none;
     cursor: pointer;
     border-radius: 50%;
-    transition: all 0.2s;
+    transition: color var(--motion-fast), background-color var(--motion-fast);
   }
 
   .book-modal__close:hover {
-    color: white;
-    background: rgba(255,255,255,0.1);
+    color: var(--book-ink);
+    background: var(--book-highlight);
+  }
+
+  .book-modal__close:focus-visible {
+    outline: 2px solid var(--book-ink);
+    outline-offset: 2px;
   }
 
   /* 3D Book Effect */
@@ -389,20 +340,12 @@ const stats = {
   }
 
   .book-modal__cover {
-    width: 240px;
+    width: clamp(220px, 24vw, 280px);
+    aspect-ratio: 2 / 3;
     position: relative;
-    transform-style: preserve-3d;
-    transform: rotateY(-15deg);
-    box-shadow:
-      20px 10px 50px rgba(0,0,0,0.5),
-      0 0 100px rgba(0,0,0,0.3);
+    box-shadow: 16px 20px 45px var(--book-shadow);
     border-radius: 0 4px 4px 0;
     overflow: hidden;
-    transition: transform 0.3s ease;
-  }
-
-  .book-modal__cover:hover {
-    transform: rotateY(-5deg);
   }
 
   .book-modal__cover::before {
@@ -413,56 +356,100 @@ const stats = {
     bottom: 0;
     width: 20px;
     background: linear-gradient(90deg,
-      rgba(0,0,0,0.3) 0%,
-      rgba(0,0,0,0.1) 50%,
-      rgba(255,255,255,0.1) 100%
+      var(--book-shadow) 0%,
+      transparent 50%,
+      var(--book-highlight) 100%
     );
     z-index: 1;
   }
 
   .book-modal__cover img {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: contain;
     display: block;
   }
 
   .book-modal__info {
     flex: 1;
-    color: white;
+    color: var(--book-ink);
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
   .book-modal__info h2 {
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 400;
     margin-bottom: 0.5rem;
     line-height: 1.2;
   }
 
   .book-modal__info #panel-author {
     font-size: 1rem;
-    color: rgba(255,255,255,0.7);
+    color: var(--book-ink-muted);
     margin-bottom: 1.5rem;
-    font-style: italic;
   }
 
   .book-modal__info #panel-status {
     font-size: 0.9rem;
     margin-bottom: 1rem;
-    color: var(--color-accent);
+    color: var(--book-ink);
+  }
+
+  #panel-pages {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--book-ink-muted);
+  }
+
+  #panel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    align-self: start;
+    margin-top: 1.5rem;
+    padding-block: 0.5rem;
+    color: var(--book-ink);
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  #panel-link:focus-visible {
+    outline: 2px solid var(--book-ink);
+    outline-offset: 4px;
+  }
+
+  .book-modal :global(.book-modal__flight) {
+    position: fixed;
+    z-index: 2;
+    pointer-events: none;
+    transform-origin: center;
+    filter: drop-shadow(10px 16px 18px var(--book-shadow));
+    will-change: transform, opacity;
+  }
+
+  .book-modal :global(.book-modal__flight-cover) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0 3px 3px 0;
+    object-fit: contain;
   }
 
   .book-modal__info .progress-label {
     font-size: 0.875rem;
     margin-bottom: 0.5rem;
-    color: rgba(255,255,255,0.8);
+    color: var(--book-ink-muted);
   }
 
   .book-modal__info .isbn-label {
     font-size: 0.75rem;
-    color: rgba(255,255,255,0.4);
+    color: var(--book-ink-faint);
     margin-top: 1.5rem;
   }
 
@@ -473,7 +460,7 @@ const stats = {
   .book-modal__progress-bar {
     width: 100%;
     height: 8px;
-    background: rgba(255,255,255,0.2);
+    background: var(--book-highlight);
     border-radius: 4px;
     overflow: hidden;
   }
@@ -496,13 +483,11 @@ const stats = {
       transform: rotateY(0);
     }
 
-    .book-modal__cover:hover {
-      transform: rotateY(0);
+    .book-modal__info h2 {
+      font-size: 1.75rem;
     }
 
-    .book-modal__info h2 {
-      font-size: 1.25rem;
-    }
+    #panel-link { align-self: center; }
   }
 
   .hidden {
@@ -511,12 +496,12 @@ const stats = {
 
   /* Shelf Label */
   .shelf-label {
-    font-size: 0.7rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.7;
     color: var(--color-text-secondary);
-    margin-bottom: 0.75rem;
+    margin: 0;
   }
 
   /* Bookshelf Container */
@@ -525,11 +510,16 @@ const stats = {
   }
 
   .bookshelf-container {
-    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: 3.5rem;
   }
 
   /* Individual Shelf */
   .shelf {
+    min-width: 0;
     margin-bottom: 1.5rem;
   }
 
@@ -540,23 +530,17 @@ const stats = {
   .shelf__books {
     display: flex;
     align-items: flex-end;
-    padding-bottom: 0.75rem;
+    padding: 0.75rem 0.5rem 1rem;
     border-bottom: 1px solid var(--color-border);
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
   }
 
-  .shelf__books--left {
-    justify-content: flex-start;
-  }
-
-  .shelf__books--right {
-    justify-content: flex-end;
-  }
-
+  .shelf__books--left,
+  .shelf__books--right,
   .shelf__books--center {
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   /* Book Container - holds the 3D book */
@@ -661,31 +645,44 @@ const stats = {
 
   /* Stats Row */
   .stats-row {
-    display: flex;
-    justify-content: center;
-    gap: 3rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .stat {
-    text-align: center;
+    text-align: left;
   }
 
   .stat__number {
     display: block;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--color-text-primary);
   }
 
   .stat__label {
-    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     color: var(--color-text-secondary);
   }
 
   @media (max-width: 860px) {
-    .shelf__books--right,
-    .shelf__books--center {
-      justify-content: flex-start;
+    .bookshelf-container {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stats-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -740,6 +737,21 @@ const stats = {
     from { opacity: 0; }
     to { opacity: 1; }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-modal::backdrop,
+    .book-modal[data-closing]::backdrop { animation-duration: 120ms; }
+    .book__3d,
+    .book-modal__cover,
+    .book-modal__progress-fill {
+      transition: none;
+    }
+
+    .bookshelf-wrapper--ready,
+    .shelf-loading__spinner {
+      animation: none;
+    }
+  }
 </style>
 
 <script>
@@ -781,9 +793,8 @@ const stats = {
     }
   }, 5000);
 
-  const books = document.querySelectorAll('.book');
-  const modal = document.getElementById('book-modal');
-  const modalBackdrop = document.getElementById('modal-backdrop');
+  const books = document.querySelectorAll<HTMLElement>('.book, [data-book-trigger]');
+  const modal = document.getElementById('book-modal') as HTMLDialogElement | null;
   const modalClose = document.getElementById('modal-close');
   const panelTitle = document.getElementById('panel-title');
   const panelAuthor = document.getElementById('panel-author');
@@ -794,10 +805,103 @@ const stats = {
   const panelProgressContainer = document.getElementById('panel-progress-container');
   const panelProgressText = document.getElementById('panel-progress-text');
   const panelProgressFill = document.getElementById('panel-progress-fill');
+  const panelPages = document.getElementById('panel-pages');
+  const panelLink = document.getElementById('panel-link') as HTMLAnchorElement;
+  const modalContent = modal?.querySelector<HTMLElement>('.book-modal__content');
+  const modalCover = modal?.querySelector<HTMLElement>('.book-modal__cover');
+  const modalInfo = modal?.querySelector<HTMLElement>('.book-modal__info');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const enterDuration = 500;
+  const exitDuration = 300;
+  const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
 
-  let selectedBook: Element | null = null;
+  let selectedBook: HTMLElement | null = null;
+  let photoCover: HTMLElement | null = null;
+  let previousBodyOverflow = '';
+  let previousBodyPaddingRight = '';
+  let flight: HTMLElement | null = null;
+  let animations: Animation[] = [];
+  let opening = false;
+  let closing = false;
+  let transitionId = 0;
 
-  function openModal(book: Element) {
+  function animate(element: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {
+    const animation = element.animate(frames, { easing, fill: 'both', ...options });
+    animations.push(animation);
+    return animation;
+  }
+
+  function clearAnimation() {
+    animations.forEach(animation => animation.cancel());
+    animations = [];
+    flight?.remove();
+    flight = null;
+  }
+
+  function createPhotoCover(book: HTMLElement) {
+    const cutout = book.cloneNode(true) as HTMLButtonElement;
+    cutout.removeAttribute('data-book-trigger');
+    cutout.removeAttribute('title');
+    cutout.removeAttribute('aria-label');
+    cutout.removeAttribute('aria-controls');
+    cutout.setAttribute('aria-hidden', 'true');
+    cutout.disabled = true;
+    cutout.tabIndex = -1;
+    Object.assign(cutout.style, {
+      position: 'absolute', left: '0', top: '0', width: '100%', height: '100%',
+      transform: 'none', outline: 'none', pointerEvents: 'none',
+    });
+    const surface = cutout.querySelector<HTMLElement>('.reading-scene__cutout');
+    if (surface) Object.assign(surface.style, { transform: 'none', boxShadow: 'none', opacity: '1' });
+    return cutout;
+  }
+
+  function createFlight(book: HTMLElement) {
+    if (!modal || !modalCover || !book.dataset.sceneSrc) return null;
+    const scene = book.closest('.reading-scene__image') as HTMLElement;
+    const source = book.getBoundingClientRect();
+    const target = modalCover.getBoundingClientRect();
+    const ratio = scene.clientWidth / 1536;
+    const width = Number(book.dataset.sceneWidth) * ratio;
+    const height = Number(book.dataset.sceneHeight) * ratio;
+    const dx = source.left + source.width / 2 - target.left - target.width / 2;
+    const dy = source.top + source.height / 2 - target.top - target.height / 2;
+    const sx = target.width / width;
+    const sy = target.height / height;
+    const angle = Number(book.dataset.sceneAngle);
+
+    flight = document.createElement('div');
+    flight.className = 'book-modal__flight';
+    flight.setAttribute('aria-hidden', 'true');
+    Object.assign(flight.style, {
+      left: `${target.left + (target.width - width) / 2}px`,
+      top: `${target.top + (target.height - height) / 2}px`,
+      width: `${width}px`, height: `${height}px`,
+    });
+
+    // Keep the photographed surface until the published cover turns into view.
+    const cover = document.createElement('img');
+    cover.className = 'book-modal__flight-cover';
+    cover.alt = '';
+    cover.src = panelImg.src;
+    cover.style.opacity = '0';
+    flight.append(createPhotoCover(book), cover);
+    modal.append(flight);
+
+    const from = `perspective(1000px) translate(${dx}px, ${dy}px) rotateZ(${angle}deg) rotateY(0deg) scale(1, 1)`;
+    const middle = `perspective(1000px) translate(${dx * 0.2}px, ${dy * 0.2 - 16}px) rotateZ(${angle * 0.2}deg) rotateY(-55deg) scale(${sx * 0.94}, ${sy * 0.94})`;
+    const to = `perspective(1000px) translate(0px, 0px) rotateZ(0deg) rotateY(0deg) scale(${sx}, ${sy})`;
+    return { element: flight, cover, from, middle, to };
+  }
+
+  async function openModal(book: HTMLElement) {
+    if (!modal || modal.open) return;
+    clearAnimation();
+    const currentTransition = ++transitionId;
+    opening = true;
+    closing = false;
+    delete modal.dataset.closing;
+
     // Remove selection from previous book
     if (selectedBook) {
       selectedBook.classList.remove('book--selected');
@@ -818,12 +922,33 @@ const stats = {
     if (panelTitle) panelTitle.textContent = title;
     if (panelAuthor) panelAuthor.textContent = `by ${author}`;
     if (panelStatus) panelStatus.textContent = status;
+    if (panelPages) panelPages.textContent = book.dataset.pages ? `${book.dataset.pages} pages` : '';
+    panelLink.href = `https://www.goodreads.com/search?q=${encodeURIComponent(isbn || `${title} ${author}`)}`;
     panelIsbnLabel?.classList.toggle('hidden', !isbn);
     if (panelIsbn) panelIsbn.textContent = isbn;
     if (panelImg) {
       panelImg.src = coverUrl;
       panelImg.alt = title;
     }
+
+    photoCover?.remove();
+    photoCover = null;
+    const hasPhoto = !!book.dataset.sceneSrc;
+    if (modalCover) {
+      modalCover.style.aspectRatio = hasPhoto ? `${book.dataset.sceneWidth} / ${book.dataset.sceneHeight}` : '2 / 3';
+      if (hasPhoto) {
+        photoCover = createPhotoCover(book);
+        modalCover.append(photoCover);
+      }
+    }
+    panelImg.style.opacity = hasPhoto ? '0' : '1';
+    const readyCover = panelImg.decode().then(() => {
+      if (currentTransition !== transitionId || panelImg.naturalWidth <= 8) return false;
+      panelImg.style.opacity = '1';
+      photoCover?.remove();
+      photoCover = null;
+      return true;
+    }).catch(() => false);
 
     // Show/hide progress bar
     if (progress && panelProgressContainer && panelProgressText && panelProgressFill) {
@@ -835,28 +960,120 @@ const stats = {
     }
 
     // Show modal
-    if (modal) modal.classList.remove('hidden');
+    previousBodyOverflow = document.body.style.overflow;
+    previousBodyPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = `calc(${getComputedStyle(document.body).paddingRight} + ${scrollbarWidth}px)`;
     document.body.style.overflow = 'hidden';
-  }
+    if (modalCover) modalCover.style.visibility = 'visible';
+    modal.showModal();
+    if (modalContent) modalContent.scrollTop = 0;
+    modalClose?.focus({ preventScroll: true });
 
-  function closeModal() {
-    if (modal) modal.classList.add('hidden');
-    document.body.style.overflow = '';
-    if (selectedBook) {
-      selectedBook.classList.remove('book--selected');
-      selectedBook = null;
+    const lift = !reducedMotion.matches ? createFlight(book) : null;
+    if (modalInfo) animate(modalInfo,
+      [{ opacity: 0, transform: reducedMotion.matches ? 'none' : 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+      { duration: reducedMotion.matches ? 120 : 300, delay: lift ? 200 : 0 });
+    if (!lift || !modalCover) {
+      if (modalCover) animate(modalCover, [{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+      opening = false;
+      return;
+    }
+
+    modalCover.style.visibility = 'hidden';
+    const liftStarted = performance.now();
+    readyCover.then(ready => {
+      if (ready && currentTransition === transitionId && flight === lift.element) {
+        animate(lift.cover, [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 180, delay: Math.max(0, 250 - (performance.now() - liftStarted)) });
+      }
+    });
+    await animate(lift.element,
+      [{ transform: lift.from }, { transform: lift.middle, offset: 0.45 }, { transform: lift.to }],
+      { duration: enterDuration }).finished.catch(() => {});
+    if (currentTransition !== transitionId) return;
+    opening = false;
+
+    // Settle into the scrollable content even when only the photo is available.
+    modalCover.style.visibility = 'visible';
+    await animate(lift.element, [{ opacity: 1 }, { opacity: 0 }], { duration: 120 }).finished.catch(() => {});
+    if (currentTransition === transitionId) {
+      lift.element.remove();
+      flight = null;
     }
   }
 
-  // Open modal on book click
-  books.forEach(book => {
-    book.addEventListener('click', () => openModal(book));
+  async function closeModal() {
+    if (!modal?.open || closing) return;
+    const interruptedOpening = opening;
+    closing = true;
+    ++transitionId;
+    clearAnimation();
+    modal.dataset.closing = '';
+
+    const lift = !reducedMotion.matches && !interruptedOpening && selectedBook ? createFlight(selectedBook) : null;
+    if (modalInfo) animate(modalInfo, [{ opacity: 1 }, { opacity: 0 }], { duration: 120 });
+    if (lift && modalCover) {
+      modalCover.style.visibility = 'hidden';
+      if (panelImg.complete && panelImg.naturalWidth > 8) {
+        animate(lift.cover, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 });
+      }
+      await animate(lift.element,
+        [{ transform: lift.to }, { transform: lift.middle, offset: 0.45 }, { transform: lift.from }],
+        { duration: exitDuration }).finished.catch(() => {});
+    } else if (modalCover) {
+      modalCover.style.visibility = 'visible';
+      await animate(modalCover, [{ opacity: 1 }, { opacity: 0 }], { duration: 120 }).finished.catch(() => {});
+    }
+    modal.close();
+  }
+
+  modal?.addEventListener('close', () => {
+    ++transitionId;
+    clearAnimation();
+    photoCover?.remove();
+    photoCover = null;
+    opening = false;
+    closing = false;
+    delete modal.dataset.closing;
+    if (modalCover) modalCover.style.visibility = 'visible';
+    document.body.style.overflow = previousBodyOverflow;
+    document.body.style.paddingRight = previousBodyPaddingRight;
+    if (selectedBook) {
+      selectedBook.classList.remove('book--selected');
+      selectedBook.focus({ preventScroll: true });
+      selectedBook = null;
+    }
   });
 
-  // Close modal handlers
-  modalBackdrop?.addEventListener('click', closeModal);
-  modalClose?.addEventListener('click', closeModal);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
+  // Native buttons and existing shelf books share the same details dialog.
+  books.forEach(book => {
+    book.setAttribute('aria-haspopup', 'dialog');
+    book.setAttribute('aria-controls', 'book-modal');
+    if (!(book instanceof HTMLButtonElement)) {
+      book.setAttribute('role', 'button');
+      book.tabIndex = 0;
+      book.setAttribute('aria-label', `${book.getAttribute('data-title')} by ${book.getAttribute('data-author')}`);
+      book.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openModal(book);
+        }
+      });
+    }
+    book.addEventListener('click', () => openModal(book));
+    book.addEventListener('pointerenter', () => {
+      if (book.dataset.cover) new Image().src = book.dataset.cover;
+    }, { once: true });
   });
+
+  // Keep native dialog focus handling while returning the book on Escape.
+  modal?.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeModal();
+  });
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) closeModal();
+  });
+  modalClose?.addEventListener('click', closeModal);
 </script>

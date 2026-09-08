@@ -23,13 +23,14 @@ function formatDate(date: Date): string {
 ---
 
 <Layout title={`${post.data.title} - Katrina Tantay`}>
+  <div class="reading-layout">
   <article>
-    <header class="mb-8">
-      <a href="/musings" class="text-sm link-accent mb-4 inline-block">← Back to musings</a>
-      <time class="block text-sm text-[var(--color-text-secondary)] mb-2">
+    <header class="article-header">
+      <a href="/musings" class="article-back">← All musings</a>
+      <time class="article-date">
         {formatDate(post.data.date)}
       </time>
-      <h1 class="text-3xl font-semibold leading-tight">
+      <h1>
         {post.data.title}
       </h1>
       {post.data.tags && (
@@ -49,12 +50,45 @@ function formatDate(date: Date): string {
   <div class="mt-16 pt-8 border-t border-[var(--color-border)]">
     <a href="/musings" class="text-sm link-accent">← Back to musings</a>
   </div>
+  </div>
 </Layout>
 
 <style>
-  .prose-content {
-    line-height: 1.8;
+  .article-header {
+    padding: 3rem 0;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .article-back,
+  .article-date {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .article-back {
+    color: var(--color-accent);
+  }
+
+  .article-date {
+    display: block;
+    margin: 3rem 0 1rem;
     color: var(--color-text-secondary);
+  }
+
+  .article-header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .prose-content {
+    font-size: 1.0625rem;
+    line-height: 1.9;
+    color: var(--color-text-primary);
   }
 
   .prose-content :global(p) {
@@ -62,8 +96,9 @@ function formatDate(date: Date): string {
   }
 
   .prose-content :global(h2) {
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 400;
     color: var(--color-text-primary);
     margin-top: 2em;
     margin-bottom: 0.75em;
@@ -96,16 +131,15 @@ function formatDate(date: Date): string {
   }
 
   .prose-content :global(blockquote) {
-    border-left: 3px solid var(--color-border);
-    padding-left: 1em;
-    margin: 1.5em 0;
-    font-style: italic;
+    border-left: 1px solid var(--color-accent);
+    padding-left: 1.5em;
+    margin: 2em 0;
+    color: var(--color-text-secondary);
   }
 
   .prose-content :global(pre) {
-    background: #f5f5f5;
+    background: var(--color-surface);
     padding: 1em;
-    border-radius: 0.5rem;
     overflow-x: auto;
     margin: 1.5em 0;
   }
@@ -116,7 +150,9 @@ function formatDate(date: Date): string {
   }
 
   .prose-content :global(img) {
-    border-radius: 0.5rem;
+    display: block;
+    width: 100%;
+    height: auto;
     margin: 1.5em 0;
   }
 </style>

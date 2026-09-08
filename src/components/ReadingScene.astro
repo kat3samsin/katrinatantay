@@ -1,0 +1,162 @@
+---
+import { currentlyReading, readIn2026 } from '../data/reading';
+import { readingSceneLayout } from '../data/reading-scene';
+
+const sceneImage = '/images/library/reading-2026-floor-v6.webp';
+const books = [
+  ...readIn2026.map(book => ({ ...book, progress: undefined, status: book.status })),
+  ...currentlyReading.map(book => ({ ...book, status: 'Currently reading' })),
+];
+const sceneBooks = readingSceneLayout.map(position => ({
+  ...position,
+  book: books.find(book => book.title === position.title)!,
+}));
+const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
+  book.coverUrl ?? `https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg`;
+---
+
+<section class="reading-scene" aria-labelledby="reading-scene-title">
+  <div class="reading-scene__heading">
+    <div>
+      <h2 id="reading-scene-title">2026, in books.</h2>
+      <p>{readIn2026.length} finished · {currentlyReading.length} currently reading</p>
+    </div>
+    <p id="reading-scene-hint">Pick up a book to take a closer look.<span> Swipe to explore.</span></p>
+  </div>
+  <div class="reading-scene__scroll" role="region" aria-label="Books spread across a wooden floor" aria-describedby="reading-scene-hint" tabindex="0">
+    <div class="reading-scene__image">
+      <img
+        src={sceneImage}
+        alt="An overhead scene of 26 books on an oak floor. A woman, her face out of view, picks up Leviathan Wakes."
+        width="1536"
+        height="1024"
+        fetchpriority="high"
+      />
+      {sceneBooks.map(({ book, x, y, width, height, rotation, layer = 0 }) => (
+        <button
+          type="button"
+          class="reading-scene__book"
+          data-book-trigger
+          data-title={book.title}
+          data-author={book.author}
+          data-isbn={book.isbn}
+          data-pages={book.pages}
+          data-cover={getCoverUrl(book)}
+          data-status={book.status}
+          data-progress={book.progress}
+          data-scene-x={x}
+          data-scene-y={y}
+          data-scene-width={width}
+          data-scene-height={height}
+          data-scene-angle={rotation}
+          data-scene-src={sceneImage}
+          aria-label={`${book.title} by ${book.author}. ${book.status}. View book details`}
+          aria-haspopup="dialog"
+          title={`${book.title} — ${book.author}`}
+          style={`left: ${x / 1536 * 100}%; top: ${y / 1024 * 100}%; width: ${width / 1536 * 100}%; height: ${height / 1024 * 100}%; --book-angle: ${rotation}deg; z-index: ${layer};`}
+        >
+          <span class="reading-scene__cutout" aria-hidden="true">
+            <img
+              src={sceneImage}
+              alt=""
+              width="1536"
+              height="1024"
+              draggable="false"
+              style={`width: ${1536 / width * 100}%; left: ${(0.5 - x / width) * 100}%; top: ${(0.5 - y / height) * 100}%; transform-origin: ${x / 1536 * 100}% ${y / 1024 * 100}%;`}
+            />
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .reading-scene {
+    margin-bottom: var(--spacing-section);
+  }
+  .reading-scene__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+  }
+  .reading-scene__heading h2 {
+    margin: 0 0 var(--spacing-xs);
+    font-size: clamp(2rem, 3vw, 2.75rem);
+  }
+  .reading-scene__heading p {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+  #reading-scene-hint span { display: none; }
+  .reading-scene__scroll {
+    overflow: auto;
+    max-width: 100%;
+    scrollbar-color: var(--color-text-secondary) var(--color-surface);
+  }
+  .reading-scene__image {
+    position: relative;
+    width: 100%;
+    min-width: 760px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+  .reading-scene__image > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .reading-scene__book {
+    --reading-scene-lift-shadow: 0 10px 18px rgb(0 0 0 / 0.26);
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(var(--book-angle));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    outline: 3px solid transparent;
+    outline-offset: 4px;
+  }
+  .reading-scene__book:focus-visible {
+    outline-color: var(--color-accent);
+  }
+  .reading-scene__cutout {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      box-shadow var(--motion-fast) var(--ease-out);
+  }
+  .reading-scene__cutout > img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    height: auto;
+    transform: rotate(calc(-1 * var(--book-angle)));
+    user-select: none;
+  }
+  .reading-scene__book:hover .reading-scene__cutout,
+  .reading-scene__book:focus-visible .reading-scene__cutout {
+    transform: rotate(calc(-1 * var(--book-angle))) translateY(-8px) rotate(var(--book-angle)) scale(1.045);
+    box-shadow: var(--reading-scene-lift-shadow);
+  }
+  @media (max-width: 767px) {
+    .reading-scene__heading {
+      align-items: start;
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+    #reading-scene-hint span { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reading-scene__cutout { transition: none; }
+    .reading-scene__book:hover .reading-scene__cutout,
+    .reading-scene__book:focus-visible .reading-scene__cutout { transform: none; }
+  }
+</style>

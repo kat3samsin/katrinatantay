@@ -17,13 +17,14 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
 ---
 
 <Layout title={`${post.title} - Katrina Tantay`}>
+  <div class="reading-layout">
   <article>
-    <header class="mb-8">
-      <a href="/musings" class="text-sm link-accent mb-4 inline-block">← Back to musings</a>
-      <time class="block text-sm text-[var(--color-text-secondary)] mb-2">
+    <header class="article-header">
+      <a href="/musings" class="article-back">← All musings</a>
+      <time class="article-date">
         {post.formattedDate}
       </time>
-      <h1 class="text-3xl font-semibold leading-tight">
+      <h1>
         {post.title}
       </h1>
     </header>
@@ -33,7 +34,7 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
 
   <!-- Comments Section -->
   <section class="mt-16 pt-8 border-t border-[var(--color-border)]">
-    <h2 class="section-header" aria-label="Comments">Comments</h2>
+    <h2 class="comments-heading">The conversation</h2>
 
     {comments.length > 0 ? (
       <div class="comments-list">
@@ -87,12 +88,45 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
   <div class="mt-12 pt-8 border-t border-[var(--color-border)]">
     <a href="/musings" class="text-sm link-accent">← Back to musings</a>
   </div>
+  </div>
 </Layout>
 
 <style>
-  .prose-content {
-    line-height: 1.8;
+  .article-header {
+    padding: 3rem 0;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .article-back,
+  .article-date {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .article-back {
+    color: var(--color-accent);
+  }
+
+  .article-date {
+    display: block;
+    margin: 3rem 0 1rem;
     color: var(--color-text-secondary);
+  }
+
+  .article-header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .prose-content {
+    font-size: 1.0625rem;
+    line-height: 1.9;
+    color: var(--color-text-primary);
   }
 
   .prose-content :global(p) {
@@ -100,8 +134,9 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
   }
 
   .prose-content :global(h2) {
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 400;
     color: var(--color-text-primary);
     margin-top: 2em;
     margin-bottom: 0.75em;
@@ -134,16 +169,15 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
   }
 
   .prose-content :global(blockquote) {
-    border-left: 3px solid var(--color-border);
-    padding-left: 1em;
-    margin: 1.5em 0;
-    font-style: italic;
+    border-left: 1px solid var(--color-accent);
+    padding-left: 1.5em;
+    margin: 2em 0;
+    color: var(--color-text-secondary);
   }
 
   .prose-content :global(pre) {
     background: var(--color-surface);
     padding: 1em;
-    border-radius: 0.5rem;
     overflow-x: auto;
     margin: 1.5em 0;
   }
@@ -157,11 +191,17 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 0.5rem;
     margin: 1.5em 0;
   }
 
   /* Comments styles */
+  .comments-heading {
+    margin: 0 0 2rem;
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    font-weight: 400;
+  }
+
   .comments-list {
     display: flex;
     flex-direction: column;
@@ -170,10 +210,8 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
   }
 
   .comment {
-    padding: 1rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    padding: 0 0 1.5rem;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .comment__header {
@@ -207,6 +245,7 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
   }
 
   .comment__date {
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--color-text-secondary);
   }
@@ -228,19 +267,14 @@ const wpPostUrl = getWordPressPostUrl(post.slug);
   /* Add comment section */
   .add-comment {
     margin-top: 2rem;
-    padding: 1.5rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
-    text-align: center;
+    padding-block: 1rem;
   }
 
   .add-comment__button {
     display: inline-block;
-    padding: 0.5rem 1rem;
+    padding: 0.8rem 1.2rem;
     background: var(--color-accent);
     color: var(--color-bg);
-    border-radius: 0.25rem;
     font-size: 0.875rem;
     font-weight: 500;
     transition: background 0.2s ease;

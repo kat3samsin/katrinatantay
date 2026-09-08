@@ -8,27 +8,25 @@ const posts = await getPosts(10);
 
 <Layout title="Musings - Katrina Tantay">
   <section>
-    <h1 class="text-3xl font-semibold mb-4" aria-label="Musings">Musings</h1>
-    <p class="text-[var(--color-text-secondary)] mb-12">
-      Musings on software engineering, technology, and life.
-    </p>
+    <header class="page-heading">
+      <span class="page-heading__eyebrow">Notes & observations</span>
+      <h1>Musings<span class="heading-dot">.</span></h1>
+      <p>Thoughts on software engineering, technology, and life.</p>
+    </header>
 
     {posts.length > 0 ? (
-      <div class="space-y-8">
+      <div class="musings-list">
         {posts.map((post) => (
-          <article class="group">
-            <a href={`/musings/${post.slug}`} class="block">
-              <time class="text-sm text-[var(--color-text-secondary)]">
+          <article class="musing">
+            <a href={`/musings/${post.slug}`} class="musing__link">
+              <time class="musing__date">
                 {post.formattedDate}
               </time>
-              <h2 class="text-xl font-medium mt-1 group-hover:text-[var(--color-accent)] transition-colors">
-                {post.title}
-              </h2>
-              {post.excerpt && (
-                <p class="text-[var(--color-text-secondary)] mt-2">
-                  {post.excerpt}
-                </p>
-              )}
+              <div class="musing__copy">
+                <h2>{post.title}</h2>
+                {post.excerpt && <p>{post.excerpt}</p>}
+              </div>
+              <span class="musing__arrow" aria-hidden="true">↗</span>
             </a>
           </article>
         ))}
@@ -46,3 +44,84 @@ const posts = await getPosts(10);
     <a href="/" class="text-sm link-accent">← Back home</a>
   </div>
 </Layout>
+
+<style>
+  .page-heading {
+    border-bottom: 0;
+  }
+
+  .heading-dot {
+    color: var(--color-accent);
+  }
+
+  .musings-list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .musing {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .musing__link {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) 2rem;
+    align-items: baseline;
+    gap: 2rem;
+    padding-block: 2.5rem;
+  }
+
+  .musing__date {
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .musing__copy h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.15;
+    transition: color 0.2s ease;
+  }
+
+  .musing__copy p {
+    max-width: 58ch;
+    margin: 0.85rem 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  .musing__arrow {
+    color: var(--color-accent);
+    font-size: 1.75rem;
+    transition: transform 0.2s ease;
+  }
+
+  .musing__link:hover .musing__arrow {
+    transform: translate(3px, -3px);
+  }
+
+  @media (max-width: 640px) {
+    .musing__link {
+      grid-template-columns: minmax(0, 1fr) 1.5rem;
+      gap: 0.75rem 1rem;
+      padding-block: 2rem;
+    }
+
+    .musing__date {
+      grid-column: 1 / -1;
+    }
+
+    .musing__copy {
+      grid-column: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .musing__arrow {
+      transition: none;
+    }
+  }
+</style>

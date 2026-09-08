@@ -20,64 +20,30 @@ const currentPath = Astro.url.pathname;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=squishy-cat-gel" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet" />
     <title>{title}</title>
     <!-- Prevent flash of wrong theme -->
     <script is:inline>
-      const themeDefaultVersion = 'white-default-2026-05-30-2';
-      if (localStorage.getItem('theme-default-version') !== themeDefaultVersion) {
-        localStorage.setItem('theme', 'default');
-        localStorage.setItem('theme-default-version', themeDefaultVersion);
-      }
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme && savedTheme !== 'default') {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      }
+      try {
+        const savedTheme = localStorage.getItem('theme');
+        const themes = ['claude-code', 'one-dark', 'dracula', 'github-dark', 'monokai', 'nord'];
+        if (themes.includes(savedTheme)) {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch {}
     </script>
-    <style>
-      .theme-picker {
-        position: relative;
-      }
-      .theme-menu {
-        position: absolute;
-        top: 100%;
-        right: 0;
-        margin-top: 0.5rem;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: 0.375rem;
-        padding: 0.25rem;
-        min-width: 140px;
-        z-index: 50;
-        box-shadow: 0 18px 42px rgba(31, 36, 33, 0.16);
-      }
-      .theme-menu button {
-        display: block;
-        width: 100%;
-        text-align: left;
-        padding: 0.5rem 0.75rem;
-        font-size: 0.75rem;
-        color: var(--color-text-secondary);
-        border-radius: 0.25rem;
-        transition: all 0.15s;
-      }
-      .theme-menu button:hover {
-        background: var(--color-border);
-        color: var(--color-text-primary);
-      }
-      .theme-menu button.active {
-        color: var(--color-accent);
-      }
-    </style>
   </head>
   <body class="min-h-screen">
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
-        <nav class="site-nav">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="/" class="site-wordmark" aria-label="Katrina Tantay, home">kt<span>.</span></a>
           <div class="site-nav__links">
+            <a href="/#work" class="site-nav__link">Work</a>
             <a
               href="/#cv"
               class="site-nav__link"
@@ -113,6 +79,8 @@ const currentPath = Astro.url.pathname;
                 id="theme-toggle"
                 class="theme-toggle"
                 aria-label="Change theme"
+                aria-expanded="false"
+                aria-controls="theme-menu"
               >
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"/>
@@ -123,7 +91,7 @@ const currentPath = Astro.url.pathname;
                 </svg>
               </button>
               <div id="theme-menu" class="theme-menu hidden">
-                <button data-theme="default">White Light</button>
+                <button data-theme="default">Paper</button>
                 <button data-theme="claude-code">Claude Code</button>
                 <button data-theme="one-dark">One Dark Pro</button>
                 <button data-theme="dracula">Dracula</button>
@@ -136,7 +104,7 @@ const currentPath = Astro.url.pathname;
         </nav>
       </header>
 
-      <main>
+      <main id="main-content" tabindex="-1">
         <slot />
       </main>
 
@@ -179,36 +147,50 @@ const currentPath = Astro.url.pathname;
         } else {
           document.documentElement.setAttribute('data-theme', theme);
         }
-        localStorage.setItem('theme', theme);
-        localStorage.setItem('theme-default-version', 'white-default-2026-05-30-2');
+        try { localStorage.setItem('theme', theme); } catch {}
         updateActiveButton();
       }
 
       function updateActiveButton() {
         const current = getCurrentTheme();
         buttons?.forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-theme') === current);
+          const active = btn.getAttribute('data-theme') === current;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
         });
       }
 
-      // Toggle menu visibility
-      toggle?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        menu?.classList.toggle('hidden');
+      function closeThemeMenu() {
+        menu?.classList.add('hidden');
+        toggle?.setAttribute('aria-expanded', 'false');
+      }
+
+      toggle?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const isOpen = menu?.classList.toggle('hidden') === false;
+        toggle.setAttribute('aria-expanded', String(isOpen));
       });
 
-      // Handle theme selection
-      buttons?.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const theme = btn.getAttribute('data-theme');
+      buttons?.forEach(button => {
+        button.addEventListener('click', () => {
+          const theme = button.getAttribute('data-theme');
           if (theme) setTheme(theme);
-          menu?.classList.add('hidden');
+          closeThemeMenu();
+          toggle?.focus();
         });
       });
 
-      // Close menu on outside click
-      document.addEventListener('click', () => {
-        menu?.classList.add('hidden');
+      document.addEventListener('click', (event) => {
+        if (event.target instanceof Node && !menu?.contains(event.target)) closeThemeMenu();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !menu?.classList.contains('hidden')) {
+          closeThemeMenu();
+          toggle?.focus();
+        }
+      });
+      document.addEventListener('focusin', (event) => {
+        if (event.target instanceof Node && !menu?.contains(event.target) && event.target !== toggle) closeThemeMenu();
       });
 
       // Initial state
