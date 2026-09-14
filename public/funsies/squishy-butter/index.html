@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Squishy butter</title>
+    <style>
+      :root {
+        --color-light: #fff;
+        --color-rim: #fff;
+        --color-butter: #f6d947;
+        --color-butter-ink: #2447ed;
+        --color-rule: #d8dacf;
+        --color-shadow: #4f4833;
+        --color-bg: #f8f8f4;
+        --color-text: #232722;
+        --color-muted: #646860;
+        --font-sans: system-ui, sans-serif;
+        color-scheme: light;
+        font-family: var(--font-sans);
+        color: var(--color-text);
+        background: var(--color-bg);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 1.25rem; }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+      h1 { margin: 0; font-size: clamp(1.25rem, 3vw, 2rem); letter-spacing: -0.04em; }
+      h1 span { background: var(--color-butter); }
+      header p { color: var(--color-muted); font-size: 0.75rem; }
+      .stage { position: relative; height: max(18rem, calc(100svh - 12rem)); }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      .status { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+      [hidden] { display: none !important; }
+      .controls { text-align: center; color: var(--color-muted); font-size: 0.8125rem; }
+      .instructions { margin: 0; }
+      .controls-row { display: flex; justify-content: center; align-items: center; gap: 0.75rem 1.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+      button, input { font: inherit; }
+      button { min-height: 44px; padding: 0.5rem; border: 0; background: transparent; color: var(--color-text); cursor: pointer; }
+      button:hover { color: var(--color-butter-ink); }
+      label { display: flex; gap: 0.75rem; align-items: center; min-height: 44px; }
+      input { width: 6rem; accent-color: var(--color-butter-ink); }
+      :focus-visible { outline: 2px solid var(--color-butter-ink); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><span>Squishy butter.</span></h1>
+      <p>A small pause.</p>
+    </header>
+    <main>
+      <div class="stage">
+        <canvas tabindex="-1" aria-label="Squishy butter" aria-describedby="instructions"></canvas>
+        <p class="status" role="status">Unwrapping the butter…</p>
+      </div>
+      <div class="controls">
+        <p id="instructions" class="instructions">Drag to stretch. Hold Space to squish. Use the arrow keys to turn.</p>
+        <div class="controls-row">
+          <label for="rise-speed">Rise speed <input id="rise-speed" type="range" min="0.25" max="4" step="0.25" value="1" aria-valuetext="1 times normal rise speed" disabled></label>
+          <button type="button" id="sound-toggle" aria-pressed="false" disabled>Sound off</button>
+        </div>
+        <p id="motion-note" hidden>Reduced motion keeps the rise quick.</p>
+      </div>
+      <noscript><p>Enable JavaScript to play with the butter.</p></noscript>
+    </main>
+    <script type="module">
+      const canvas = document.querySelector('canvas');
+      const status = document.querySelector('.status');
+      const speed = document.querySelector('#rise-speed');
+      const sound = document.querySelector('#sound-toggle');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+      function updateMotionPreference() {
+        speed.disabled = reducedMotion.matches || canvas.tabIndex < 0;
+        document.querySelector('#motion-note').hidden = !reducedMotion.matches;
+      }
+
+      reducedMotion.addEventListener('change', updateMotionPreference);
+      updateMotionPreference();
+
+      function showUnavailable() {
+        status.textContent = 'The butter couldn’t load. Try opening the playground from the link below.';
+        status.hidden = false;
+        canvas.tabIndex = -1;
+        speed.disabled = true;
+        sound.disabled = true;
+      }
+
+      try {
+        const { createButterScene } = await import('./butter-scene.js');
+        const scene = createButterScene(canvas, showUnavailable);
+        scene.setSoundEnabled(false);
+        status.hidden = true;
+        canvas.tabIndex = 0;
+        updateMotionPreference();
+        sound.disabled = false;
+
+        speed.addEventListener('input', () => {
+          scene.setRiseSpeed(Number(speed.value));
+          speed.setAttribute('aria-valuetext', `${speed.value} times normal rise speed`);
+        });
+        sound.addEventListener('click', () => {
+          const enabled = sound.getAttribute('aria-pressed') !== 'true';
+          scene.setSoundEnabled(enabled);
+          sound.setAttribute('aria-pressed', String(enabled));
+          sound.textContent = enabled ? 'Sound on' : 'Sound off';
+        });
+      } catch {
+        showUnavailable();
+      }
+    </script>
+  </body>
+</html>

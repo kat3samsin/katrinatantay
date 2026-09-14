@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import SquishySculpture from '../components/SquishySculpture.astro';
+import Showcase from '../components/Showcase.astro';
 import { currentlyReading, goodreadsReadingShelf } from '../data/reading';
 import { getPosts } from '../lib/wordpress';
 
@@ -281,6 +282,8 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
       ))}
     </div>
   </section>
+
+  <Showcase />
 
   <section class="home-section section-grid" aria-labelledby="approach-title" data-scroll-reveal>
     <div class="section-intro">

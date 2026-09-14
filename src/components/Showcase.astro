@@ -1,0 +1,71 @@
+<section id="fun" class="home-section" aria-labelledby="fun-title" data-scroll-reveal>
+  <div class="section-intro">
+    <h2 id="fun-title">Funsies.</h2>
+  </div>
+  <figure class="showcase-item">
+    <iframe
+      src="/funsies/squishy-butter/index.html"
+      title="Squishy butter interactive playground"
+      loading="lazy"
+      referrerpolicy="no-referrer"
+    ></iframe>
+    <figcaption>
+      <div>
+        <h3 id="squishy-butter-title">Squishy butter</h3>
+        <p>Press, stretch, and squeeze a stick of butter, then watch it slowly return to shape.</p>
+      </div>
+      <a href="https://squishybutter.view.fast/" target="_blank" rel="noopener" class="project-link">
+        Open playground <span aria-hidden="true">↗</span>
+      </a>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .section-intro {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .showcase-item {
+    margin: 0;
+  }
+
+  .showcase-item iframe {
+    display: block;
+    width: 100%;
+    height: clamp(34rem, 56vw, 42rem);
+    border: 0;
+  }
+
+  .showcase-item figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+  }
+
+  .showcase-item h3 {
+    margin: 0 0 var(--spacing-md);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.7vw, 3.1rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .showcase-item p {
+    margin: 0;
+    max-width: 56ch;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 767px) {
+    .showcase-item figcaption {
+      flex-direction: column;
+      align-items: start;
+      gap: var(--spacing-sm);
+    }
+  }
+</style>
