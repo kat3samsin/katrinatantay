@@ -1,0 +1,28 @@
+---
+const branches = [
+  { id: 'work', label: 'my work', side: 'left' },
+  { id: 'projects', label: 'things I make', side: 'right' },
+  { id: 'writing', label: 'writing', side: 'right' },
+  { id: 'library', label: 'the library', side: 'left' },
+  { id: 'about', label: 'about me', side: 'right' },
+  { id: 'homepages', label: 'past designs', side: 'left' },
+];
+---
+<div class="ink-scene" role="group" aria-label="Two cats in a tree. Choose a leaf to explore.">
+  <canvas id="eink-scene-canvas" class="ink-scene-canvas" aria-hidden="true"></canvas>
+  <nav class="ink-branch-links" aria-label="Portfolio sections">
+    {branches.map((branch) => (
+      <a
+        href={`#${branch.id}`}
+        class={`plant-branch seed-${branch.side}`}
+        data-leaf={branch.id}
+        data-align={branch.side === 'left' ? 'right' : 'left'}
+        aria-label={branch.label}
+      >
+        <span class="seed-label" data-full-text={branch.label} aria-hidden="true">{branch.label}</span>
+      </a>
+    ))}
+  </nav>
+  <button type="button" class="cat-target" data-cat="perch" aria-label="Pet the cat on the branch" hidden></button>
+  <button type="button" class="cat-target" data-cat="ground" aria-label="Pet the cat on the ground" hidden></button>
+</div>

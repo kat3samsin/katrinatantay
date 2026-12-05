@@ -14,19 +14,30 @@ export const goodreadsReadingShelf = 'https://www.goodreads.com/review/list/1342
 
 export const currentlyReading: ReadingBook[] = [
   {
-    title: 'Leviathan Wakes',
-    author: 'James S.A. Corey',
-    isbn: '',
-    coverUrl: 'https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1517007347i/38213061.jpg',
-    pages: 577,
-    color: '#233C49',
+    title: 'Lonesome Dove',
+    author: 'Larry McMurtry',
+    isbn: '9780671683900',
+    coverUrl: 'https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1559668037i/256008.jpg',
+    pages: 960,
+    color: '#6F4132',
     gap: 30,
     tilt: -2,
   },
 ];
 
+export const booksFinishedIn2026 = 34;
+
 // Read in 2026
 export const readIn2026 = [
+  { title: "Sharp Objects", author: "Gillian Flynn", isbn: "", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1596276478i/54774986.jpg", pages: 272, color: "#39323D", gap: 28, tilt: 2, status: "Finished" },
+  { title: "Dracula", author: "Bram Stoker", isbn: "9780393970128", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1387151694i/17245.jpg", pages: 488, color: "#613133", gap: 30, tilt: -2, status: "4 stars" },
+  { title: "Yesteryear", author: "Caro Claire Burke", isbn: "9780593804216", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1775928464i/250925398.jpg", pages: 394, color: "#745945", gap: 28, tilt: 2, status: "3 stars" },
+  { title: "The Calamity Club", author: "Kathryn Stockett", isbn: "9781954118812", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1763049143i/228820257.jpg", pages: 638, color: "#754B51", gap: 30, tilt: -2, status: "5 stars" },
+  { title: "Leviathan Wakes", author: "James S.A. Corey", isbn: "9781841499888", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1411013134i/8855321.jpg", pages: 561, color: "#233C49", gap: 30, tilt: -2, status: "4 stars" },
+  { title: "The Road", author: "Cormac McCarthy", isbn: "9780307265432", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1600241424i/6288.jpg", pages: 241, color: "#3C4447", gap: 28, tilt: 2, status: "3 stars" },
+  { title: "A Short Stay in Hell", author: "Steven L. Peck", isbn: "9780983748427", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1751978801i/13456414.jpg", pages: 108, color: "#512C34", gap: 24, tilt: -2, status: "5 stars" },
+  { title: "Welcome to the Hyunam-Dong Bookshop", author: "Hwang Bo-Reum", isbn: "", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1688424684i/133938826.jpg", pages: 307, color: "#665446", gap: 28, tilt: 2, status: "4 stars" },
+  { title: "World War Z: An Oral History of the Zombie War", author: "Max Brooks", isbn: "9780307346605", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1528312647i/8908.jpg", pages: 342, color: "#4B5043", gap: 28, tilt: -2, status: "3 stars" },
   { title: "The Last Town (Wayward Pines, #3)", author: "Blake Crouch", isbn: "1477872582", coverUrl: "https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1399508172i/20423680.jpg", pages: 294, color: "#6F4132", gap: 28, tilt: 3, status: "5 stars" },
   { title: "Strange Pictures", author: "Uketsu", isbn: "9780063433090", coverUrl: "/images/library/covers/strange-pictures.jpg", pages: 240, color: "#92C26B", gap: 26, tilt: -2, status: "4 stars" },
   { title: "Wayward (Wayward Pines, #2)", author: "Blake Crouch", isbn: "1477808701", pages: 298, color: "#936155", gap: 28, tilt: -2, status: "5 stars" },

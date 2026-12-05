@@ -2,11 +2,13 @@
 import '../styles/global.css'
 
 interface Props {
+  eink?: boolean;
   title?: string;
   description?: string;
 }
 
 const {
+  eink = false,
   title = "Katrina Tantay | Applied AI Engineer",
   description = "Applied AI Engineer at WordPress, working on AI chat, image generation, MCP tools, provider/eval plumbing, UI polish, tests, accessibility, and production edge cases."
 } = Astro.props;
@@ -15,7 +17,7 @@ const currentPath = Astro.url.pathname;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-appearance={eink ? "eink" : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -75,7 +77,7 @@ const currentPath = Astro.url.pathname;
             >
               Musings
             </a>
-            <div class="theme-picker">
+            {!eink && <div class="theme-picker">
               <button
                 id="theme-toggle"
                 class="theme-toggle"
@@ -100,7 +102,7 @@ const currentPath = Astro.url.pathname;
                 <button data-theme="monokai">Monokai</button>
                 <button data-theme="nord">Nord</button>
               </div>
-            </div>
+            </div>}
           </div>
         </nav>
       </header>

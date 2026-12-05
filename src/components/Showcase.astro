@@ -3,12 +3,14 @@
     <h2 id="fun-title">Funsies.</h2>
   </div>
   <figure class="showcase-item">
+    <div class="showcase-media">
     <iframe
       src="/funsies/squishy-butter/index.html"
       title="Squishy butter interactive playground"
       loading="lazy"
       referrerpolicy="no-referrer"
     ></iframe>
+    </div>
     <figcaption>
       <div>
         <h3 id="squishy-butter-title">Squishy butter</h3>
@@ -35,6 +37,14 @@
     width: 100%;
     height: clamp(34rem, 56vw, 42rem);
     border: 0;
+  }
+
+  :global([data-appearance="eink"]) .showcase-media {
+    filter: url(#eink-halftone);
+  }
+
+  :global([data-appearance="eink"]) .showcase-media iframe {
+    filter: grayscale(1);
   }
 
   .showcase-item figcaption {

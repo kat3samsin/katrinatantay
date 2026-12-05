@@ -1,12 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import SquishySculpture from '../components/SquishySculpture.astro';
+import InkPlant from '../components/InkPlant.astro';
+import EinkFilter from '../components/EinkFilter.astro';
+import '../styles/eink.css';
 import Showcase from '../components/Showcase.astro';
-import { currentlyReading, goodreadsReadingShelf } from '../data/reading';
-import { getPosts } from '../lib/wordpress';
+import { currentlyReading, goodreadsReadingShelf, readIn2026 } from '../data/reading';
+import { getHomepageData } from '../lib/homepage-data';
 
 // Fetch latest posts from WordPress
-const posts = await getPosts(3);
+const { posts, githubContributionHtml } = await getHomepageData();
+const wordpressApiUrl =
+  import.meta.env.WORDPRESS_URL ||
+  'https://public-api.wordpress.com/wp/v2/sites/kat3samsinblog.wordpress.com';
+const truncateExcerpt = (text: string, maxLen = 190) => {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen).replace(/\s+\S*$/, '').replace(/[.,;:\-–—]+$/, '');
+  return `${cut}…`;
+};
+const writingPosts = posts.map((post) => ({
+  ...post,
+  excerpt: truncateExcerpt(post.excerpt),
+}));
+const serializedPostsJson = JSON.stringify(writingPosts).replace(/</g, '\\u003c');
 
 // Katrina's experience - clean summaries
 const experience = [
@@ -44,6 +60,13 @@ const experience = [
 
 const projects = [
   {
+    name: "VidReader",
+    url: "https://vidreader.space.fast/",
+    cta: "Visit site",
+    summary: "A local app for reading YouTube captions at your own pace, with a reading queue, channel follows, and optional AI distillation.",
+    tags: ["YouTube", "Transcripts", "Local app"],
+  },
+  {
     name: "SkimpyClaw",
     url: "https://skimpyclaw.xyz",
     cta: "Visit site",
@@ -52,11 +75,27 @@ const projects = [
   },
   {
     name: "SimpleShelf",
-    url: "https://github.com/kat3samsin/simpleshelf",
-    cta: "View on GitHub",
+    url: "https://simpleshelf.space.fast/",
+    cta: "Visit site",
     summary: "A zero-dependency 3D bookshelf component for reading lists, Open Library covers, progress, and hover previews.",
     tags: ["TypeScript", "Books", "Component", "Open Library"],
   },
+];
+
+const previousHomepages = [
+  { name: 'Retro', image: 'retro', url: 'https://katrinatantay.blog/retro/', description: 'A weather-channel broadcast on a CRT television.' },
+  { name: 'Halloween', image: 'halloween', url: '/halloween/', description: 'A haunted living room with a TV you can tune.' },
+  { name: 'Original', image: 'original', url: 'https://katrinatantay.blog/home-2/', description: 'The portfolio with the blue cat and the big serif title.' },
+];
+
+const offTheLaptopPhotos = [
+  { file: 'portrait', caption: "Automattic's 5k relay", alt: 'Pointing to the WordPress logo on my cap.', width: 680, height: 907 },
+  { file: 'window-cats', caption: 'my 2 cats', alt: 'Two cats sharing a patch of sunlight on the windowsill.', width: 680, height: 1019 },
+  { file: 'coffee', caption: 'latte art skills ✨', alt: 'A latte with leaf-shaped foam beside a snake plant.', width: 680, height: 907 },
+  { file: 'river-bend', caption: 'horseshoe bend, arizona 2025', alt: 'A river curling around a sandstone bluff beneath storm clouds.', width: 680, height: 812 },
+  { file: 'sandstone', caption: 'lower antelope canyon 2025', alt: 'A sliver of sky between the curved walls of a slot canyon.', width: 680, height: 907 },
+  { file: 'cliffs', caption: 'zion national park utah 2025', alt: 'Sunlit cliffs towering over trees beneath a cloud-streaked sky.', width: 680, height: 907 },
+  { file: 'beach', caption: 'palawan, philippines 2026', alt: 'A view from under a beach umbrella across the water to distant hills.', width: 960, height: 720 },
 ];
 
 const skillTags = [
@@ -78,7 +117,6 @@ const githubProfileUrl = "https://github.com/kat3samsin";
 const githubContributionYear = new Date().getUTCFullYear();
 const githubContributionFrom = `${githubContributionYear}-01-01`;
 const githubContributionTo = `${githubContributionYear}-12-31`;
-const githubContributionsUrl = `https://github.com/users/kat3samsin/contributions?from=${githubContributionFrom}&to=${githubContributionTo}`;
 const githubProfileYearUrl = `${githubProfileUrl}?tab=overview&from=${githubContributionFrom}&to=${githubContributionTo}`;
 const githubContributionDocsUrl = "https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference";
 const githubLegendLevels = [0, 1, 2, 3, 4];
@@ -129,9 +167,6 @@ const getGithubWeekColumn = (date: Date) => {
   return Math.floor((date.getTime() - firstSunday) / (7 * 24 * 60 * 60 * 1000)) + 1;
 };
 
-const githubContributionHtml = await fetch(githubContributionsUrl)
-  .then((response) => (response.ok ? response.text() : ""))
-  .catch(() => "");
 const githubContributionTotal = decodeHtml(githubContributionHtml)
   .match(new RegExp(`([\\d,]+) contributions in ${githubContributionYear}`))?.[1] ?? "";
 const githubContributionTitle = githubContributionTotal
@@ -196,37 +231,32 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
   book.coverUrl ?? `https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg`;
 ---
 
-<Layout>
-  <script is:inline>
-    (() => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-      const root = document.documentElement;
-      root.dataset.heroHighlight = 'pending';
-      const revealHighlight = () => { root.dataset.heroHighlight = 'drawn'; };
-      const onLoad = () => document.fonts.ready.then(revealHighlight, revealHighlight);
-
-      if (document.readyState === 'complete') onLoad();
-      else window.addEventListener('load', onLoad, { once: true });
-    })();
-  </script>
-  <section class="home-cover" aria-labelledby="intro-title">
-    <h1 id="intro-title">Katrina Tantay<span>.</span></h1>
-    <p class="hero-statement">I build <mark>AI products</mark> <span>at Automattic.</span></p>
-    <div class="hero-art">
-      <SquishySculpture />
+<Layout eink>
+  <EinkFilter />
+  <script is:inline>document.documentElement.classList.add('ink-interactive');</script>
+  <section class="ink-cover" aria-labelledby="intro-title">
+    <div class="ink-intro">
+      <h1 id="intro-title">Katrina Tantay</h1>
+      <p>I build AI products at Automattic.</p>
     </div>
+    <InkPlant />
+    <a class="meadow-contact" href="#contact">get in touch <span aria-hidden="true">↘</span></a>
   </section>
 
-  <section id="work" class="home-section section-grid" aria-labelledby="work-title" data-scroll-reveal>
+  <div class="branch-content">
+    <nav class="branch-navigation" aria-label="Branch navigation">
+      <a href="#" class="branch-back" aria-label="Back to the tree">← back</a>
+      <span class="branch-current" aria-live="polite"></span>
+    </nav>
+  <section data-branch="work" id="work" class="home-section section-grid" aria-labelledby="work-title">
     <div class="section-intro">
       <p class="section-label">Work</p>
       <h2 id="work-title">At Automattic.</h2>
     </div>
     <div>
       <p class="about-copy">
-        I build chat, image generation, and agent systems. My work spans product
-        decisions, user-facing features, and the infrastructure behind them.
+        I build chat, image generation, and agent systems. My work spans across product
+        thinking, user-facing features, and the infrastructure behind them.
       </p>
       <ul class="work-links" aria-label="Product announcements">
         <li>
@@ -252,10 +282,17 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     </div>
   </section>
 
-  <section id="projects" class="home-section projects-section" data-scroll-reveal>
+  <section data-branch="projects" id="projects" class="home-section projects-section">
     <div class="section-intro">
       <p class="section-label">Personal projects</p>
       <h2>Built out of curiosity.</h2>
+      <p class="about-copy">
+        I like to experiment with some projects ideas outside of work, sometimes I need a
+        tool or an app for myself, or I get inspiration somewhere, or I just want to try
+        out a new model, or a new skill and these are some of the results. I made these
+        for myself. Some I’m still tinkering with, and a few I’ve probably forgotten
+        about. You can check it out on <a class="text-link" href={githubProfileUrl}>my GitHub</a>.
+      </p>
     </div>
     <div class="project-list">
       {projects.map((project) => (
@@ -283,20 +320,21 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     </div>
   </section>
 
-  <Showcase />
+  <div data-branch="projects"><Showcase /></div>
 
-  <section class="home-section section-grid" aria-labelledby="approach-title" data-scroll-reveal>
+  <section data-branch="work" class="home-section section-grid" aria-labelledby="approach-title">
     <div class="section-intro">
       <h2 id="approach-title">How I work.</h2>
     </div>
     <p class="about-copy">
-      I care about how AI behaves and how it feels to use. My work includes refining
-      the interface, improving accessibility, testing, and working through the edge
-      cases people run into.
+      I start with what people are trying to do and ask where AI could make it easier.
+      I want what I build to feel friendly and enjoyable to use. It should be clear
+      where to start, what to do next, and how to get back on track if something goes
+      wrong. I put the same care into the infrastructure that keeps it running reliably.
     </p>
   </section>
 
-  <section id="cv" class="home-section section-grid" data-scroll-reveal>
+  <section data-branch="work" id="cv" class="home-section section-grid">
     <div class="section-intro">
       <p class="section-label">Experience</p>
       <h2>The path so far.</h2>
@@ -327,7 +365,7 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     </div>
   </section>
 
-  <section id="skills" class="home-section section-grid" data-scroll-reveal>
+  <section data-branch="work" id="skills" class="home-section section-grid">
     <div class="section-intro">
       <p class="section-label">Tools & activity</p>
       <h2>Always building.</h2>
@@ -406,49 +444,107 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     </div>
   </section>
 
-  <section id="about" class="home-section section-grid" data-scroll-reveal>
+  <section data-branch="homepages" id="homepages" class="home-section" aria-labelledby="homepages-title">
+    <h2 id="homepages-title">Past designs.</h2>
+    <p class="about-copy">I usually redesign my homepage when the season changes or I get an idea I want to try. Here are a few versions you can still explore.</p>
+    <ul class="homepage-editions">
+      {previousHomepages.map(({ name, image, url, description }) => (
+        <li class="homepage-edition">
+          <a href={url} tabindex="-1" aria-hidden="true">
+            <img src={`/images/homepages/${image}.webp`} alt="" width="640" height="415" loading="lazy" />
+          </a>
+          <div>
+            <h3>{name}</h3>
+            <p>{description}</p>
+            <a class="section-link" href={url} aria-label={`Open ${name} homepage`}>Open homepage <span aria-hidden="true">↗</span></a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section data-branch="about" id="about" class="home-section section-grid">
     <div class="section-intro">
       <p class="section-label">A little more human</p>
       <h2>Off the laptop.</h2>
     </div>
     <p class="about-copy">
-      Outside of work, life revolves around my family and my mini human, my two cats,
-      and a collection of hobbies that somehow keep growing. You'll
-      usually find me adding another plant to the house, working through an ever-expanding
+      Outside of work, my life revolves around my family (especially my mini human), my two
+      cats, and a collection of hobbies that somehow keep growing. You'll usually find me
+      adding another plant to the house, working through an ever-expanding
       reading list, experimenting with coffee, trying new recipes in the kitchen, logging
-      miles on the road, lifting weights, or planning the next family adventure. I'm
-      happiest when I'm learning something new, building something useful, or spending
-      time with the people and pets I care about most.
+      miles on the road or the treadmill, lifting weights, or planning the next family adventure.
+      I'm happiest when I'm learning something new, building something useful, and most
+      especially spending time with the people (and pets) I care about most.
     </p>
+    <p class="about-copy">
+      I love reading or listening to books. It’s my Netflix fix! I usually listen to audiobooks
+      on my runs or when I’m cooking or doing chores around the house. I must admit, I read for
+      fun, and my guilty pleasure is a psychological thriller with a good twist. I’ll happily
+      get lost in a sci-fi series, too. <a class="text-link" href="/library">Check out my library</a>.
+    </p>
+    <div class="off-the-laptop-photos">
+      {offTheLaptopPhotos.map(({ file, caption, alt, width, height }) => (
+        <label class:list={["photo-print", { "photo-wide": width > height }]}>
+          <input type="checkbox" class="sr-only" aria-label={`${caption}. Keep this photo in color.`} />
+          <span class="photo-print__image">
+            <img src={`/images/off-the-laptop/${file}.webp`} {alt} {width} {height}
+              loading="lazy" decoding="async" />
+            <canvas class="photo-ink" aria-hidden="true" hidden></canvas>
+          </span>
+          <span class="photo-caption">{caption}</span>
+        </label>
+      ))}
+    </div>
   </section>
 
-  <section class="home-section home-duo" aria-label="Writing and reading" data-scroll-reveal>
-    <div>
+  <section data-branch="writing" id="writing" class="home-section" data-wp-api={wordpressApiUrl}>
+    <div data-writing-list>
       <div class="section-heading-row">
         <div>
           <p class="section-label">Musings</p>
-          <h2>Recent writing</h2>
+          <h2>Writing.</h2>
         </div>
-        <a href="/musings" class="section-link">All musings <span aria-hidden="true">↗</span></a>
+        <a href="https://kat3samsinblog.wordpress.com" target="_blank" rel="noopener" class="section-link">WordPress <span aria-hidden="true">↗</span></a>
       </div>
-      {posts.length > 0 ? (
-        <div class="post-list">
-          {posts.map((post) => (
-            <article class="post-item">
-              <a href={`/musings/${post.slug}`}>
-                <time>{post.formattedDate}</time>
-                <h3>{post.title}</h3>
-              </a>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div class="empty-state">
-          <p>Posts coming soon.</p>
-        </div>
-      )}
+      <div data-writing-list-body>
+        {writingPosts.length > 0 ? (
+          <div class="post-list">
+            {writingPosts.map((post) => (
+              <article class="post-item">
+                <a href={`#writing/${encodeURIComponent(post.slug)}`} data-post-slug={post.slug}>
+                  <time>{post.formattedDate}</time>
+                  <h3>{post.title}</h3>
+                  {post.excerpt && <p class="post-item__excerpt">{post.excerpt}</p>}
+                </a>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <p class="writing-status">Loading writing…</p>
+          </div>
+        )}
+      </div>
     </div>
 
+    <article class="writing-article" data-writing-article hidden>
+      <header class="writing-article__header">
+        <time class="writing-article__date" data-writing-article-date></time>
+        <h2 class="writing-article__title" data-writing-article-title></h2>
+      </header>
+      <div class="writing-article__hero" data-writing-article-hero hidden></div>
+      <div class="writing-article__body" data-writing-article-body></div>
+      <footer class="writing-article__footer">
+        <a href="#writing" class="section-link writing-article__back">← All writing</a>
+        <a href="https://kat3samsinblog.wordpress.com" target="_blank" rel="noopener" class="section-link writing-article__comment" data-writing-article-comment>Leave a comment ↗</a>
+      </footer>
+    </article>
+
+    <script type="application/json" id="eink-posts-data" set:html={serializedPostsJson}></script>
+  </section>
+
+  <section data-branch="library" id="library" class="home-section">
     <div>
       <div class="section-heading-row">
         <div>
@@ -467,7 +563,7 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
             style={`width: ${getThickness(book.pages)}px; height: ${getHeight(book.pages)}px; margin-right: ${book.gap}px; --tilt: ${book.tilt}deg;`}
           >
             <div class="home-book__3d">
-              <div class="home-book__spine" style={`background: ${getSpineColor(book.color)}; color: ${getTextColor(muteColor(book.color))};`}>
+              <div class="home-book__spine" style={`--spine-color: ${getSpineColor(book.color)}; color: ${getTextColor(muteColor(book.color))};`}>
                 <span class="home-book__title">{book.title}</span>
                 {book.progress !== undefined && (
                   <div class="home-book__progress">
@@ -491,13 +587,70 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
           <a href={goodreadsReadingShelf} class="section-link" target="_blank" rel="noopener">My Goodreads shelf <span aria-hidden="true">↗</span></a>
         </div>
       )}
+
+      {readIn2026.length > 0 && (
+        <div class="library-2026">
+          <div class="section-heading-row library-2026__header">
+            <div>
+              <p class="section-label">Read in 2026</p>
+              <h3>{readIn2026.length} books finished.</h3>
+            </div>
+            <span class="library-count">Scroll shelf →</span>
+          </div>
+          <div class="home-shelf home-shelf--scroll" tabindex="0" role="region" aria-label="2026 read books shelf">
+            {readIn2026.map((book) => (
+              <a
+                href="/library#read-in-2026"
+                class="home-book"
+                aria-label={`${book.title} by ${book.author} (${book.status})`}
+                style={`width: ${getThickness(book.pages)}px; height: ${getHeight(book.pages)}px; margin-right: ${book.gap}px; --tilt: ${book.tilt}deg;`}
+              >
+                <div class="home-book__3d">
+                  <div class="home-book__spine" style={`--spine-color: ${getSpineColor(book.color)}; color: ${getTextColor(muteColor(book.color))};`}>
+                    <span class="home-book__title">{book.title}</span>
+                  </div>
+                  <img
+                    class="home-book__cover"
+                    src={getCoverUrl(book)}
+                    alt=""
+                    loading="lazy"
+                  />
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <ul class="book-log" aria-label="Books read in 2026">
+            {readIn2026.map((book) => (
+              <li class="book-row">
+                <div class="book-row__main">
+                  <span class="book-row__title">{book.title}</span>
+                  <span class="book-row__author">{book.author}</span>
+                </div>
+                <span class="book-row__status">{book.status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   </section>
 
+  <section data-branch="contact" id="contact" class="contact-panel" aria-labelledby="contact-title">
+    <h2 id="contact-title">get in touch</h2>
+    <a class="text-link" href="mailto:hi@katrinatantay.com">hi@katrinatantay.com</a>
+    <div class="contact-panel__profiles">
+      <a class="text-link" href={githubProfileUrl} target="_blank" rel="noopener">GitHub</a>
+      <a class="text-link" href="https://www.linkedin.com/in/katrinatantay/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <a href="#" class="branch-back" aria-label="Back to the tree">← back</a>
+  </section>
+
+  </div>
+  <div class="eink-frame-lip" aria-hidden="true"></div>
 </Layout>
 
 <script>
-  import { initScrollReveals } from '../lib/scroll-reveal';
-
-  initScrollReveals();
+  import '../lib/portfolio-branches';
+  import '../lib/eink-photo';
 </script>

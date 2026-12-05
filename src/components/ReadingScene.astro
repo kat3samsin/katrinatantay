@@ -1,11 +1,13 @@
 ---
-import { currentlyReading, readIn2026 } from '../data/reading';
+import { booksFinishedIn2026, currentlyReading, readIn2026 } from '../data/reading';
 import { readingSceneLayout } from '../data/reading-scene';
 
-const sceneImage = '/images/library/reading-2026-floor-v8.webp';
+const sceneImage = '/images/library/reading-2026-floor-v11.webp';
+const sceneWidth = 1536;
+const sceneHeight = 1280;
 const books = [
-  ...readIn2026.map(book => ({ ...book, progress: undefined, status: book.status })),
   ...currentlyReading.map(book => ({ ...book, status: 'Currently reading' })),
+  ...readIn2026.map(book => ({ ...book, progress: undefined })),
 ];
 const sceneBooks = readingSceneLayout.map(position => ({
   ...position,
@@ -19,17 +21,17 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
   <div class="reading-scene__heading">
     <div>
       <h2 id="reading-scene-title">2026, in books.</h2>
-      <p>{readIn2026.length} finished · {currentlyReading.length} currently reading</p>
+      <p>{booksFinishedIn2026} in the Goodreads challenge · <a href="#read-in-2026">See the Read shelf</a></p>
     </div>
     <p id="reading-scene-hint">Pick up a book to take a closer look.<span> Swipe to explore.</span></p>
   </div>
   <div class="reading-scene__scroll" role="region" aria-label="Books spread across a wooden floor" aria-describedby="reading-scene-hint" tabindex="0">
-    <div class="reading-scene__image">
+    <div class="reading-scene__image" style={`aspect-ratio: ${sceneWidth} / ${sceneHeight}`}>
       <img
         src={sceneImage}
-        alt="An overhead scene of 26 books on an oak floor. A woman, her face out of view, picks up Leviathan Wakes."
-        width="1536"
-        height="1024"
+        alt="An overhead scene of 36 books on an oak floor. A woman, her face out of view, picks up Lonesome Dove."
+        width={sceneWidth}
+        height={sceneHeight}
         fetchpriority="high"
       />
       {sceneBooks.map(({ book, x, y, width, height, rotation, layer = 0 }) => (
@@ -53,16 +55,16 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
           aria-label={`${book.title} by ${book.author}. ${book.status}. View book details`}
           aria-haspopup="dialog"
           title={`${book.title} — ${book.author}`}
-          style={`left: ${x / 1536 * 100}%; top: ${y / 1024 * 100}%; width: ${width / 1536 * 100}%; height: ${height / 1024 * 100}%; --book-angle: ${rotation}deg; z-index: ${layer};`}
+          style={`left: ${x / sceneWidth * 100}%; top: ${y / sceneHeight * 100}%; width: ${width / sceneWidth * 100}%; height: ${height / sceneHeight * 100}%; --book-angle: ${rotation}deg; z-index: ${layer};`}
         >
           <span class="reading-scene__cutout" aria-hidden="true">
             <img
               src={sceneImage}
               alt=""
-              width="1536"
-              height="1024"
+              width={sceneWidth}
+              height={sceneHeight}
               draggable="false"
-              style={`width: ${1536 / width * 100}%; left: ${(0.5 - x / width) * 100}%; top: ${(0.5 - y / height) * 100}%; transform-origin: ${x / 1536 * 100}% ${y / 1024 * 100}%;`}
+              style={`width: ${sceneWidth / width * 100}%; left: ${(0.5 - x / width) * 100}%; top: ${(0.5 - y / height) * 100}%; transform-origin: ${x / sceneWidth * 100}% ${y / sceneHeight * 100}%;`}
             />
           </span>
         </button>
@@ -101,7 +103,6 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
     position: relative;
     width: 100%;
     min-width: 760px;
-    aspect-ratio: 3 / 2;
     overflow: hidden;
   }
   .reading-scene__image > img {

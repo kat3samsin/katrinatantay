@@ -67,10 +67,11 @@ export interface Comment {
 /**
  * Fetch posts from WordPress REST API
  */
-export async function getPosts(count: number = 10): Promise<BlogPost[]> {
+export async function getPosts(count: number = 10, signal?: AbortSignal): Promise<BlogPost[]> {
   try {
     const response = await fetch(
-      `${WORDPRESS_URL}/posts?per_page=${count}&_embed`
+      `${WORDPRESS_URL}/posts?per_page=${count}&_embed`,
+      { signal }
     );
 
     if (!response.ok) {

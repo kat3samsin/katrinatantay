@@ -4,6 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Squishy butter</title>
+    <script>
+      if (window.frameElement?.closest('[data-appearance="eink"]')) {
+        document.documentElement.dataset.appearance = 'eink';
+      }
+    </script>
     <style>
       :root {
         --color-light: #fff;
@@ -29,6 +34,15 @@
       header p { color: var(--color-muted); font-size: 0.75rem; }
       .stage { position: relative; height: max(18rem, calc(100svh - 12rem)); }
       canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      canvas[tabindex="-1"], .touch-preview { touch-action: pan-y pinch-zoom; }
+      .touch-preview {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        background: var(--color-bg) url('./mobile-preview.webp') center / 100% auto no-repeat;
+      }
       .status { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
       [hidden] { display: none !important; }
       .controls { text-align: center; color: var(--color-muted); font-size: 0.8125rem; }
@@ -40,6 +54,20 @@
       label { display: flex; gap: 0.75rem; align-items: center; min-height: 44px; }
       input { width: 6rem; accent-color: var(--color-butter-ink); }
       :focus-visible { outline: 2px solid var(--color-butter-ink); outline-offset: 3px; }
+      :root[data-appearance="eink"] {
+        color-scheme: dark;
+        --color-bg: #070707;
+        --color-text: #fff;
+        --color-muted: #eee;
+        --color-butter: #929292;
+        --color-butter-ink: #080808;
+        --color-rule: #606060;
+        --color-shadow: #111;
+      }
+      [data-appearance="eink"] h1 span { background: transparent; }
+      [data-appearance="eink"] button:hover { color: var(--color-text); }
+      [data-appearance="eink"] input { accent-color: var(--color-muted); }
+      [data-appearance="eink"] :focus-visible { outline-color: var(--color-text); }
     </style>
   </head>
   <body>
@@ -50,6 +78,7 @@
     <main>
       <div class="stage">
         <canvas tabindex="-1" aria-label="Squishy butter" aria-describedby="instructions"></canvas>
+        <button type="button" class="touch-preview" aria-label="Play with Squishy Butter" hidden></button>
         <p class="status" role="status">Unwrapping the butter…</p>
       </div>
       <div class="controls">
@@ -65,6 +94,9 @@
     <script type="module">
       const canvas = document.querySelector('canvas');
       const status = document.querySelector('.status');
+      const preview = document.querySelector('.touch-preview');
+      const instructions = document.querySelector('#instructions');
+      const playInstructions = instructions.textContent;
       const speed = document.querySelector('#rise-speed');
       const sound = document.querySelector('#sound-toggle');
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,6 +110,7 @@
       updateMotionPreference();
 
       function showUnavailable() {
+        preview.hidden = true;
         status.textContent = 'The butter couldn’t load. Try opening the playground from the link below.';
         status.hidden = false;
         canvas.tabIndex = -1;
@@ -86,11 +119,34 @@
       }
 
       try {
+        const embedded = window.self !== window.top;
+        const touchPreview = embedded && matchMedia('(pointer: coarse)').matches;
+        if (touchPreview) {
+          status.hidden = true;
+          instructions.textContent = 'Tap the butter to play.';
+          preview.hidden = false;
+          await new Promise(resolve => preview.addEventListener('click', resolve, { once: true }));
+          instructions.textContent = 'Unwrapping the butter…';
+        } else if (embedded && 'IntersectionObserver' in window) {
+          // Lazy iframe loading can still start well before the playground is in view.
+          await new Promise(resolve => {
+            const observer = new IntersectionObserver(([entry]) => {
+              if (!entry.isIntersecting) return;
+              observer.disconnect();
+              resolve();
+            }, { rootMargin: '120px 0px' });
+            observer.observe(canvas);
+          });
+        }
         const { createButterScene } = await import('./butter-scene.js');
         const scene = createButterScene(canvas, showUnavailable);
         scene.setSoundEnabled(false);
+        const focusCanvas = document.activeElement === preview;
+        preview.hidden = true;
+        instructions.textContent = playInstructions;
         status.hidden = true;
         canvas.tabIndex = 0;
+        if (focusCanvas) canvas.focus({ preventScroll: true });
         updateMotionPreference();
         sound.disabled = false;
 
@@ -105,6 +161,7 @@
           sound.textContent = enabled ? 'Sound on' : 'Sound off';
         });
       } catch {
+        instructions.textContent = playInstructions;
         showUnavailable();
       }
     </script>

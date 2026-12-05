@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72">
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".78 .91" numOctaves="1" seed="19" stitchTiles="stitch" />
+    <!-- Use one noise channel as coverage, keeping most ink solid with a few darker pinholes. -->
+    <feColorMatrix values="0 0 0 0 0
+                           0 0 0 0 0
+                           0 0 0 0 0
+                           1 0 0 0 0" />
+    <feComponentTransfer>
+      <feFuncA type="discrete" tableValues="1 1 1 1 1 .94 .4 .28 .28 .28" />
+    </feComponentTransfer>
+  </filter>
+  <rect width="72" height="72" filter="url(#grain)" />
+</svg>

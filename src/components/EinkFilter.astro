@@ -1,0 +1,20 @@
+---
+import thresholdTile from '../assets/ink-screen.png?inline';
+---
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="eink-halftone" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <!-- The tile stores the brightness needed to print a dot at each point on a diagonal screen. -->
+      <feImage href={thresholdTile} x="0" y="0" width="29.2" height="29.2" preserveAspectRatio="none" result="tile" />
+      <feTile in="tile" x="0%" y="0%" width="100%" height="100%" />
+      <feColorMatrix type="luminanceToAlpha" result="threshold" />
+      <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="light" />
+      <feComposite in="light" in2="threshold" operator="arithmetic" k2="7" k3="-7" k4="0.5" result="dots" />
+      <feFlood flood-color="#bcc0c8" />
+      <feComposite in2="dots" operator="in" result="ink" />
+      <feFlood flood-color="#2a282c" />
+      <feComposite in="ink" operator="over" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+  </defs>
+</svg>

@@ -1,0 +1,1303 @@
+/* E-Ink Homepage · dark charcoal screenprint & two cats in a tree
+ * Inspired by tactile monochrome e-ink plates with porous ink texture,
+ * choreographed grow-on-load animation, and accessible semantic DOM branches.
+ */
+:root[data-appearance="eink"] {
+  color-scheme: dark;
+  --font-mono: var(--font-sans);
+  --font-reading: var(--font-sans);
+  --font-display: var(--font-sans);
+  --color-bg: #2a282c;
+  --color-ink: #bcc0c8;
+  --color-text-primary: #c4c7cf;
+  --color-text-secondary: #90939d;
+  --color-accent: #bcc0c8;
+  --color-accent-hover: #d8dbe2;
+  --color-accent-ink: #2a282c;
+  --color-title-accent: #d8dbe2;
+  --color-border: #48464f;
+  --color-surface: #343238;
+  --color-surface-muted: #424048;
+  --color-pine: #90939d;
+  --color-brass: #90939d;
+  --eink-bezel: 14px;
+  --page-gutter: clamp(1.25rem, 3.5vw, 3.5rem);
+  --spacing-section: clamp(2.5rem, 5vw, 4rem);
+  scroll-behavior: auto;
+}
+
+[data-appearance="eink"] body {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  overflow-x: clip;
+  text-rendering: geometricPrecision;
+}
+
+/* WebGL paints the lettering while the DOM handles selection and links. */
+.eink-text-gl .ink-intro h1,
+.eink-text-gl .ink-intro p,
+.eink-text-gl .meadow-contact,
+.eink-text-gl .plant-branch,
+.eink-text-gl .plant-branch .seed-label {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+}
+
+.eink-text-gl .plant-branch .seed-label::after {
+  display: none;
+}
+
+.eink-text-gl [data-branch],
+.eink-text-gl [data-branch] *:not(.home-shelf):not(.home-shelf *):not(.github-day):not(.photo-caption) {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.eink-text-gl .branch-content .github-day::after {
+  color: var(--github-tooltip-text) !important;
+  -webkit-text-fill-color: var(--github-tooltip-text);
+}
+
+.eink-text-gl .branch-content {
+  background: transparent !important;
+}
+
+.eink-text-gl .branch-content .text-link,
+.eink-text-gl .branch-content .section-link,
+.eink-text-gl .branch-content .project-link,
+.eink-text-gl .branch-content .writing-article__body a {
+  background: transparent !important;
+  border-color: transparent !important;
+  text-decoration: none !important;
+}
+
+.eink-text-gl .branch-content .experience-row,
+.eink-text-gl .branch-content .project-row,
+.eink-text-gl .branch-content .post-item,
+.eink-text-gl .branch-content .book-row,
+.eink-text-gl .branch-content .github-activity,
+.eink-text-gl .branch-content .writing-article__header,
+.eink-text-gl .branch-content .writing-article__footer,
+.eink-text-gl .branch-content .writing-article__body hr,
+.eink-text-gl .branch-content .writing-article__body blockquote,
+.eink-text-gl .branch-content .writing-article__body pre {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+.eink-text-gl .branch-content .writing-article__body ul,
+.eink-text-gl .branch-content .writing-article__body ol {
+  list-style: none;
+}
+
+.eink-text-gl .branch-content .company-logo svg,
+.eink-text-gl .branch-content .project-tags .tag + .tag::before {
+  opacity: 0;
+}
+
+.eink-text-gl .branch-content [data-branch]:not([hidden]) {
+  animation: none !important;
+}
+
+.eink-text-gl .ink-intro ::selection,
+.eink-text-gl .plant-branch::selection,
+.eink-text-gl .meadow-contact::selection,
+.eink-text-gl [data-branch] ::selection {
+  background: rgba(188, 192, 200, 0.28);
+  -webkit-text-fill-color: transparent;
+}
+
+[data-appearance="eink"] .site-shell {
+  width: 100%;
+  max-width: none;
+  overflow-x: clip;
+}
+
+[data-appearance="eink"] a:focus-visible {
+  outline: 2px solid var(--color-accent-hover);
+  outline-offset: 4px;
+}
+
+html.ink-interactive {
+  scrollbar-width: none;
+}
+
+html.ink-interactive::-webkit-scrollbar {
+  display: none;
+}
+
+.ink-interactive [hidden] {
+  display: none !important;
+}
+
+.ink-interactive .site-header,
+.ink-interactive .site-footer {
+  display: none;
+}
+
+.ink-interactive:not(.branch-open) .branch-content {
+  display: none;
+}
+
+/* Fixed full-viewport e-ink scene */
+.ink-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ink-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.ink-scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cat-target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cat-target:focus-visible {
+  outline: 2px dotted var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Top-left identity lockup */
+.ink-intro {
+  position: absolute;
+  top: calc(var(--eink-bezel) + clamp(1rem, 2.5vh, 1.75rem));
+  left: calc(var(--eink-bezel) + clamp(1.1rem, 2.8vw, 2.25rem));
+  z-index: 4;
+  transition: opacity 280ms ease;
+}
+
+.ink-intro h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.15vw, 1.125rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--color-accent-hover);
+  margin: 0 0 0.2rem;
+}
+
+.ink-intro p {
+  font-size: clamp(0.78rem, 0.95vw, 0.875rem);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.branch-open .ink-intro {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Give the illustrated reading strip the same native scroll as the links and photos. */
+.ink-reading-sheet #main-content {
+  position: relative;
+  display: flow-root;
+}
+
+.ink-reading-sheet .ink-cover {
+  position: absolute;
+  overflow: clip;
+}
+
+.ink-reading-sheet .ink-scene {
+  inset: 0 0 auto;
+  height: var(--ink-sheet-height);
+  transform: translate3d(0, var(--ink-sheet-top), 0);
+}
+
+.ink-viewport-gauge {
+  position: absolute;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Interactive twig branch links anchored to canvas endpoints */
+.ink-branch-links {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.plant-branch {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.4rem 0.45rem;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: clamp(0.84rem, 1.05vw, 0.98rem);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  text-shadow:
+    0 0 7px var(--color-bg),
+    0 0 12px var(--color-bg);
+  transition: color 160ms ease, opacity 220ms ease;
+}
+
+.plant-branch[data-align="right"] {
+  transform: translate(-100%, -50%);
+  text-align: right;
+}
+
+/* Include the painted leaf in the same hit target as its label. */
+.plant-branch::before {
+  content: "";
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: 48px;
+}
+
+.plant-branch[data-align="right"]::before {
+  inset: 0 auto 0 100%;
+}
+
+.seed-label {
+  position: relative;
+  display: inline-block;
+}
+
+.seed-label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+
+.plant-branch[data-align="right"] .seed-label::after {
+  transform-origin: right;
+}
+
+.plant-branch:hover,
+.plant-branch:focus-visible {
+  color: var(--color-accent-hover);
+}
+
+.plant-branch:hover .seed-label::after,
+.plant-branch:focus-visible .seed-label::after {
+  transform: scaleX(1);
+}
+
+.branch-open .plant-branch {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The contact link points toward its corner of the scene. */
+.meadow-contact {
+  position: absolute;
+  right: calc(var(--eink-bezel) + clamp(0.85rem, 2.2vw, 1.65rem));
+  bottom: calc(var(--eink-bezel) + clamp(2rem, 6vh, 3.5rem));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 36px;
+  color: var(--color-ink);
+  font: 500 0.875rem/1.25 var(--font-sans);
+  transition: opacity 240ms ease;
+}
+
+.meadow-contact:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.branch-open .meadow-contact {
+  display: none;
+}
+
+.branch-open[data-branch-view="contact"] .branch-content {
+  display: grid;
+  align-content: end;
+  width: max-content;
+  max-width: calc(100% - var(--eink-bezel) * 2 - 1rem);
+  margin: 0 calc(var(--eink-bezel) + clamp(1rem, 12vw, 12rem)) 0 auto;
+  padding: var(--eink-bezel) 0 calc(var(--eink-bezel) + clamp(6.5rem, 17vh, 11rem));
+  background: transparent;
+  overflow: visible;
+}
+
+[data-branch-view="contact"] .branch-navigation {
+  display: none;
+}
+
+.contact-panel {
+  display: grid;
+  justify-items: start;
+  row-gap: 0.3rem;
+}
+
+.contact-panel h2 {
+  margin: 0 0 0.55rem;
+  font: 600 clamp(1.35rem, 2vw, 1.7rem)/1.2 var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+.contact-panel .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: clamp(0.9rem, 1.3vw, 1rem);
+}
+
+.contact-panel__profiles {
+  display: flex;
+  gap: 1rem;
+}
+
+.contact-panel .branch-back {
+  margin-top: 0.5rem;
+}
+
+/* Persistent physical recessed bezel lip above scrolled branch content */
+.eink-frame-lip {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 var(--eink-bezel) #141316;
+}
+
+.eink-frame-lip::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--eink-bezel) - 1px);
+  border: 1px solid rgba(188, 192, 200, 0.14);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.34);
+}
+
+/* Opened branch reading sheet */
+.branch-content {
+  position: relative;
+  z-index: 4;
+  width: min(46vw, 640px);
+  min-height: 100svh;
+  margin: 0 calc(var(--eink-bezel) + clamp(1.5rem, 3.8vw, 3.5rem)) 0 auto;
+  padding: calc(var(--eink-bezel) + clamp(1.5rem, 4vh, 3rem)) 0 calc(var(--eink-bezel) + 6rem);
+  color: var(--color-text-primary);
+  font-size: 1.05rem;
+}
+
+.branch-open[data-branch-side="left"] .branch-content {
+  margin-left: calc(var(--eink-bezel) + clamp(1.5rem, 3.8vw, 3.5rem));
+  margin-right: auto;
+}
+
+.branch-open .branch-content {
+  /* The moving section keeps the document's natural scroll limit. */
+  overflow-y: clip;
+}
+
+.branch-navigation {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: -0.4rem 0 2rem;
+  padding: 0.4rem 0 1rem;
+  background: var(--color-bg);
+}
+
+.branch-navigation::after,
+.branch-back,
+.branch-current {
+  mask-image: url("/images/eink/ink-grain.svg");
+  mask-size: 48px 48px;
+  mask-repeat: repeat;
+}
+
+.branch-navigation::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.25px;
+  background: repeating-linear-gradient(to right, var(--color-text-secondary) 0 4px, transparent 4px 7px);
+  pointer-events: none;
+}
+
+.branch-open .branch-navigation {
+  position: sticky;
+  top: var(--eink-bezel);
+  z-index: 101;
+}
+
+.branch-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: -0.5rem;
+  padding-inline: 0.5rem;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.branch-back:hover,
+.branch-back:focus-visible {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+[data-appearance="eink"] .branch-back:focus-visible {
+  outline-offset: -2px;
+}
+
+.branch-current {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.branch-content > .home-section {
+  margin-top: 2.5rem;
+}
+
+/* A branch URL opens at the top of the scene, including the space above its heading. */
+.ink-interactive .branch-content > [data-branch] {
+  scroll-margin-top: 100svh;
+}
+
+.branch-content > .home-section:first-of-type {
+  margin-top: 0;
+}
+
+.branch-content h2:focus {
+  outline: none;
+}
+
+.branch-content [data-branch]:not([hidden]) {
+  animation: eink-page-settle 380ms cubic-bezier(0.22, 0.7, 0.2, 1) 70ms both;
+}
+
+.eink-text-gl .branch-content [data-branch]:not([hidden]) .home-shelf,
+.eink-text-gl .branch-content [data-branch]:not([hidden]) .github-activity__card,
+.eink-text-gl .branch-content [data-branch]:not([hidden]) .showcase-media,
+.eink-text-gl .branch-content [data-branch]:not([hidden]) .homepage-edition img,
+.eink-text-gl .branch-content [data-branch]:not([hidden]) .writing-article__hero,
+.eink-text-gl .branch-content [data-branch]:not([hidden]) .writing-article__body img {
+  animation: eink-media-settle 420ms cubic-bezier(0.22, 0.7, 0.2, 1) 210ms both;
+}
+
+@keyframes eink-page-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes eink-media-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Monochrome e-ink editorial typography inside branches (unified sturdy weight for porous ink shader) */
+[data-appearance="eink"] .section-grid,
+[data-appearance="eink"] .project-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+[data-appearance="eink"] .section-label {
+  margin-bottom: 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  color: var(--color-text-secondary);
+}
+
+[data-appearance="eink"] .section-intro h2,
+[data-appearance="eink"] .section-heading-row h2 {
+  font-size: clamp(1.5rem, 2.3vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .branch-content p,
+[data-appearance="eink"] .branch-content li,
+[data-appearance="eink"] .about-copy {
+  font-family: var(--font-sans);
+  font-size: 1.03rem;
+  font-weight: 500;
+  line-height: 1.78;
+  color: var(--color-text-primary);
+}
+
+[data-appearance="eink"] .project-row > h3,
+[data-appearance="eink"] .showcase-item h3,
+[data-appearance="eink"] .branch-content h3 {
+  font-family: var(--font-sans);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .project-row {
+  border-top: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+  padding: 1.5rem 0;
+}
+
+[data-appearance="eink"] .project-row:last-child {
+  border-bottom: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+[data-appearance="eink"] .project-row__main p {
+  max-width: none;
+  color: var(--color-text-secondary);
+  font-size: 0.96rem;
+  font-weight: 500;
+}
+
+[data-appearance="eink"] .experience-row,
+[data-appearance="eink"] .post-item {
+  border-top-style: dashed;
+  border-bottom-style: dashed;
+  border-color: color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+[data-appearance="eink"] .experience-row__main p,
+[data-appearance="eink"] .experience-row time,
+[data-appearance="eink"] .post-item time {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+[data-appearance="eink"] .experience-row time,
+[data-appearance="eink"] .post-item time,
+[data-appearance="eink"] .project-tags .tag {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+[data-appearance="eink"] .tag {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+[data-appearance="eink"] .skill-cloud .tag {
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+[data-appearance="eink"] .text-link {
+  padding: 0.25rem 0.2rem;
+  border-bottom: 1px dashed color-mix(in srgb, var(--color-ink) 55%, transparent);
+  color: var(--color-accent-hover);
+  font-weight: 500;
+  transition: background-color 120ms steps(2), color 120ms steps(2);
+}
+
+[data-appearance="eink"] .text-link:hover,
+[data-appearance="eink"] .text-link:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-bottom-color: transparent;
+}
+
+[data-appearance="eink"] .section-link,
+[data-appearance="eink"] .project-link {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.2rem 0.35rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--color-ink) 45%, transparent);
+  transition: background-color 120ms steps(2), color 120ms steps(2);
+}
+
+[data-appearance="eink"] .section-link:hover,
+[data-appearance="eink"] .section-link:focus-visible,
+[data-appearance="eink"] .project-link:hover,
+[data-appearance="eink"] .project-link:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border-bottom-color: transparent;
+  text-decoration: none;
+}
+
+[data-appearance="eink"] .github-activity__header h3,
+[data-appearance="eink"] .github-activity__profile,
+[data-appearance="eink"] .github-calendar__months,
+[data-appearance="eink"] .github-calendar__weekdays,
+[data-appearance="eink"] .github-activity__footer {
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+[data-appearance="eink"] .post-item a:hover h3,
+[data-appearance="eink"] .project-row > h3 a:hover {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+}
+
+/* Inline e-ink writing list & full essay reader */
+[data-appearance="eink"] .post-item a {
+  display: block;
+  padding: 1.35rem 0;
+}
+
+[data-appearance="eink"] .post-item h3 {
+  margin-top: 0.35rem;
+  font-size: 1.22rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .post-item__excerpt {
+  margin: 0.55rem 0 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+[data-appearance="eink"] .writing-status {
+  margin: 0.5rem 0 1rem;
+  color: var(--color-text-secondary);
+}
+
+[data-appearance="eink"] .writing-article__header {
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.85rem;
+  border-bottom: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+[data-appearance="eink"] .writing-article__date {
+  display: block;
+  margin-bottom: 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+[data-appearance="eink"] .writing-article__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .writing-article__hero {
+  margin-bottom: 1.75rem;
+}
+
+[data-appearance="eink"] .writing-article__hero-img,
+[data-appearance="eink"] .writing-article__body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.5rem 0;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+
+[data-appearance="eink"] .writing-article__body {
+  font-size: 1.02rem;
+  line-height: 1.82;
+}
+
+[data-appearance="eink"] .writing-article__body p {
+  margin: 0 0 1.35em;
+}
+
+[data-appearance="eink"] .writing-article__body h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .writing-article__body h3,
+[data-appearance="eink"] .writing-article__body h4 {
+  margin: 1.65rem 0 0.55rem;
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .writing-article__body ul,
+[data-appearance="eink"] .writing-article__body ol {
+  margin: 1.15rem 0 1.35rem;
+  padding-left: 1.45rem;
+}
+
+[data-appearance="eink"] .writing-article__body li {
+  margin-bottom: 0.55rem;
+}
+
+[data-appearance="eink"] .writing-article__body blockquote {
+  margin: 1.5rem 0;
+  padding: 0.15rem 0 0.15rem 1.25rem;
+  border-left: 2px solid color-mix(in srgb, var(--color-ink) 45%, transparent);
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+[data-appearance="eink"] .writing-article__body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+[data-appearance="eink"] .writing-article__body pre {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border-top: 1px dashed color-mix(in srgb, var(--color-ink) 25%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, var(--color-ink) 25%, transparent);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+[data-appearance="eink"] .writing-article__body code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.88em;
+}
+
+[data-appearance="eink"] .writing-article__body hr {
+  border: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--color-ink) 24%, transparent);
+  margin: 2rem 0;
+}
+
+[data-appearance="eink"] .writing-article__body figure {
+  margin: 1.5rem 0;
+}
+
+[data-appearance="eink"] .writing-article__body figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
+}
+
+[data-appearance="eink"] .writing-article__body a {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+}
+
+[data-appearance="eink"] .writing-article__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1.4rem;
+  border-top: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+/* Crisp halftone monochrome treatment for embeds & book covers */
+[data-appearance="eink"] .showcase-media {
+  background: var(--color-bg);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+[data-appearance="eink"] .branch-content img {
+  filter: url(#eink-halftone);
+}
+
+.homepage-editions {
+  display: grid;
+  gap: 1.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+
+.homepage-edition {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  align-items: center;
+  gap: clamp(0.8rem, 2vw, 1.5rem);
+}
+
+[data-appearance="eink"] .homepage-edition img,
+[data-appearance="eink"] .off-the-laptop-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-appearance="eink"] .homepage-edition:focus-within img,
+[data-appearance="eink"] .writing-article a:focus-visible img {
+  filter: none;
+}
+
+@media (hover: hover) {
+  [data-appearance="eink"] .homepage-edition a:hover img,
+  [data-appearance="eink"] .writing-article img:hover {
+    filter: none;
+  }
+}
+
+[data-appearance="eink"] .off-the-laptop-photos img {
+  filter: grayscale(1);
+}
+
+.off-the-laptop-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1.6rem, 3vw, 2.8rem) clamp(1.2rem, 2.3vw, 2.1rem);
+  padding: 1.3rem clamp(0.5rem, 1.1vw, 1rem);
+}
+
+@font-face {
+  font-family: "Permanent Marker";
+  src: url("/fonts/permanent-marker/latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+.photo-print {
+  --tilt: -3deg;
+  --tape-angle: -7deg;
+  --tape-left: 48%;
+  --rim: clamp(5px, 0.75vw, 10px);
+  position: relative;
+  display: block;
+  padding: var(--rim);
+  background:
+    radial-gradient(circle at 1px 1px, rgb(42 42 42 / 12%) 0.45px, transparent 0.8px) 0 0 / 3px 4px,
+    #e0e0e0;
+  box-shadow: 1px 4px 7px rgb(0 0 0 / 32%), inset 0 0 0 1px rgb(255 255 255 / 45%);
+  transform: rotate(var(--tilt));
+  cursor: pointer;
+}
+
+.photo-print::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: var(--tape-left);
+  top: 0;
+  width: 32%;
+  height: clamp(13px, 1.5vw, 21px);
+  transform: translate(-50%, -48%) rotate(var(--tape-angle));
+  background: repeating-linear-gradient(94deg, transparent 0 3px, rgb(60 60 60 / 9%) 3px 4px), #bcbcbc;
+  clip-path: polygon(1% 0, 100% 2%, 98% 23%, 100% 43%, 98% 62%, 100% 81%, 99% 100%, 0 97%, 2% 73%, 0 55%, 2% 31%);
+  pointer-events: none;
+}
+
+.photo-print:nth-child(even) {
+  --tilt: 2.5deg;
+  --tape-angle: 10deg;
+  --tape-left: 60%;
+  margin-top: 1.3rem;
+}
+
+.photo-print:nth-child(3n) {
+  --tilt: -1.5deg;
+  --tape-left: 36%;
+  --tape-angle: -13deg;
+}
+
+.photo-print.photo-wide {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 82%;
+  --tilt: 1.5deg;
+}
+
+.photo-print:has(:focus-visible) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 5px;
+}
+
+.photo-caption {
+  display: block;
+  padding: 0.45em 0.12em 0.12em;
+  color: #262626;
+  -webkit-text-fill-color: #262626;
+  font: 400 clamp(0.86rem, 1.45vw, 1.25rem)/1.22 "Permanent Marker", "Marker Felt", cursive;
+  text-align: center;
+  text-wrap: balance;
+  filter: grayscale(1);
+}
+
+.photo-print__image {
+  display: block;
+  position: relative;
+  background: #2a282c;
+}
+
+.photo-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+[data-appearance="eink"] .photo-print input:is(:checked, :focus-visible) ~ .photo-print__image img {
+  filter: none;
+  mask-image: none;
+}
+
+.photo-print input:is(:checked, :focus-visible) ~ .photo-print__image .photo-ink {
+  opacity: 0;
+}
+
+@media (any-hover: hover) {
+  [data-appearance="eink"] .off-the-laptop-photos .photo-print:hover img {
+    filter: none;
+    mask-image: none;
+  }
+  .photo-print:hover .photo-ink {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-ink {
+    transition: opacity 160ms ease-out;
+  }
+}
+
+[data-appearance="eink"] .homepage-edition p {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+[data-appearance="eink"] .home-shelf {
+  border-bottom-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+
+.home-book {
+  --book-art-filter: url(#eink-halftone);
+}
+
+.home-book:is(:hover, :focus-visible) {
+  --book-art-filter: none;
+}
+
+/* Screen the paper behind the title, leaving the lettering and progress bar sharp. */
+.home-book__spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--spine-color);
+  filter: var(--book-art-filter);
+  pointer-events: none;
+}
+
+#library .home-book__cover {
+  filter: var(--book-art-filter);
+  mask-image: none;
+}
+
+.eink-text-gl .home-book__title {
+  -webkit-text-fill-color: currentColor;
+}
+
+/* 2026 read books shelf + e-ink reading log inside #library */
+[data-appearance="eink"] .library-2026 {
+  margin-top: 2.75rem;
+}
+
+[data-appearance="eink"] .library-2026__header {
+  margin-bottom: 1rem;
+  align-items: flex-end;
+}
+
+[data-appearance="eink"] .library-2026__header h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .library-count {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+[data-appearance="eink"] .home-shelf--scroll {
+  padding-right: 4rem;
+  padding-bottom: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 35%, transparent) transparent;
+}
+
+[data-appearance="eink"] .book-log {
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+}
+
+[data-appearance="eink"] .book-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding: 0.85rem 0;
+  border-top: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+[data-appearance="eink"] .book-row:last-child {
+  border-bottom: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+[data-appearance="eink"] .book-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+[data-appearance="eink"] .book-row__title {
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--color-accent-hover);
+}
+
+[data-appearance="eink"] .book-row__author {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+[data-appearance="eink"] .book-row__status {
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+/* Monochrome e-ink GitHub contribution ramp */
+[data-appearance="eink"] .github-activity {
+  --github-card-bg: transparent;
+  --github-card-border: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --github-day-empty-bg: #36343b;
+  --github-day-border: rgba(255, 255, 255, 0.05);
+  --github-day-level-1: #5a5962;
+  --github-day-level-2: #848791;
+  --github-day-level-3: #bcc0c8;
+  --github-day-level-4: #eaecf0;
+  --github-tooltip-bg: #eaecf0;
+  --github-tooltip-text: #2a282c;
+  border-top-color: color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+
+[data-appearance="eink"] .github-day--0 { background-color: #36343b; }
+[data-appearance="eink"] .github-day--1 { background-color: #5a5962; }
+[data-appearance="eink"] .github-day--2 { background-color: #848791; }
+[data-appearance="eink"] .github-day--3 { background-color: #bcc0c8; }
+[data-appearance="eink"] .github-day--4 { background-color: #eaecf0; }
+
+/* Narrow phones & portrait screens */
+@media (max-width: 767px) {
+  /* Keep Astro's collapsed preview toolbar tappable at the bezel, clear of the cat. */
+  .ink-interactive:not(.branch-open) astro-dev-toolbar:not(:hover):not(:focus-within) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    clip-path: inset(calc(100% - var(--eink-bezel)) 0 0);
+    pointer-events: none;
+  }
+
+  .ink-intro {
+    top: calc(var(--eink-bezel) + 0.95rem);
+    left: calc(var(--eink-bezel) + 1rem);
+  }
+
+  .ink-intro h1 {
+    font-size: 0.95rem;
+  }
+
+  .ink-intro p {
+    font-size: 0.78rem;
+  }
+
+  .plant-branch {
+    font-size: 0.82rem;
+    padding: 0.35rem 0.3rem;
+  }
+
+  .meadow-contact {
+    right: calc(var(--eink-bezel) + 0.75rem);
+    font-size: 0.8125rem;
+  }
+
+  .branch-open[data-branch-view="contact"] .branch-content {
+    margin-right: calc(var(--eink-bezel) + 1rem);
+  }
+
+  .branch-content,
+  .branch-open[data-branch-side="left"] .branch-content {
+    width: auto;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: calc(var(--eink-bezel) + 1.25rem) calc(var(--eink-bezel) + 1.25rem) calc(var(--eink-bezel) + 5rem);
+    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  }
+
+  .branch-navigation {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.85rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .meadow-contact {
+    right: calc(var(--eink-bezel) + 0.375rem);
+    font-size: 0.78rem;
+  }
+
+  .plant-branch {
+    font-size: 0.76rem;
+    padding: 0.3rem 0.2rem;
+  }
+}
+
+/* Reduced motion & no-JS progressive enhancement */
+@media (prefers-reduced-motion: reduce) {
+  .branch-content [data-branch]:not([hidden]),
+  .eink-text-gl .branch-content [data-branch]:not([hidden]) .home-shelf,
+  .eink-text-gl .branch-content [data-branch]:not([hidden]) .github-activity__card,
+  .eink-text-gl .branch-content [data-branch]:not([hidden]) .showcase-media,
+  .eink-text-gl .branch-content [data-branch]:not([hidden]) .homepage-edition img,
+  .eink-text-gl .branch-content [data-branch]:not([hidden]) .writing-article__hero,
+  .eink-text-gl .branch-content [data-branch]:not([hidden]) .writing-article__body img {
+    animation: none;
+  }
+  .plant-branch,
+  .seed-label::after,
+  .meadow-contact,
+  .ink-intro {
+    transition: none;
+  }
+}
+
+html:not(.ink-interactive) .ink-cover {
+  position: relative;
+  min-height: 16rem;
+  padding: 2rem var(--page-gutter);
+}
+
+html:not(.ink-interactive) .ink-intro {
+  position: static;
+}
+
+html:not(.ink-interactive) .ink-branch-links {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+html:not(.ink-interactive) .plant-branch {
+  position: static;
+  transform: none;
+}
+
+html:not(.ink-interactive) .eink-frame-lip {
+  display: none;
+}
+
+html:not(.ink-interactive) .branch-content {
+  width: min(calc(100% - var(--page-gutter) * 2), 48rem);
+  margin: 0 auto;
+}
