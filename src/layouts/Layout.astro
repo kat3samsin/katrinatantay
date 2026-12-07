@@ -37,6 +37,13 @@ const currentPath = Astro.url.pathname;
         }
       } catch {}
     </script>
+    {eink && (
+      <script is:inline>
+        document.documentElement.classList.add('ink-interactive', 'eink-text-pending');
+        // Module scripts run before DOMContentLoaded, so the scene has set eink-text-gl (or failed) by now.
+        document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('eink-text-pending'));
+      </script>
+    )}
   </head>
   <body class="min-h-screen">
     <a class="skip-link" href="#main-content">Skip to content</a>

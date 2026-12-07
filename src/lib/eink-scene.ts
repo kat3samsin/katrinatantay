@@ -222,7 +222,7 @@ function drawMeadow(
     ctx.fill();
   }
 
-  // Panoramic ground hill spanning beyond both bezels so panning reveals continuous meadow
+  // Panoramic ground hill spanning beyond both window edges so panning reveals continuous meadow
   if (growT > 0.001) {
     const gT = easeOutCubic(clamp01(growT / 0.62));
     const halfSpan = worldSpan * 0.5 * gT;
@@ -238,7 +238,7 @@ function drawMeadow(
       const bump = Math.sin(wx * 0.024) * 1.5 + Math.cos(wx * 0.071) * 0.65;
       ctx.lineTo(wx + camX, baseY - mound + bump);
     }
-    // Scrolling can expose the underside of the grass above the bezel.
+    // Scrolling can expose the underside of the grass above the bottom edge.
     for (let wx = xEnd; wx >= xStart; wx -= 8) {
       const edge = 5 + Math.sin(wx * 0.043) * 2.4 + Math.cos(wx * 0.13) * 1.3;
       ctx.lineTo(wx + camX, baseY + edge);
@@ -620,7 +620,6 @@ function initWebGL(canvas: HTMLCanvasElement, ring: boolean) {
       uniform vec4 uReveal;
       uniform vec3 uPaper;
       uniform vec3 uInkCol;
-      uniform float uFrameW;
 
       float h21(vec2 p) {
         p = fract(p * vec2(123.34, 456.21));
@@ -656,7 +655,6 @@ function initWebGL(canvas: HTMLCanvasElement, ring: boolean) {
       void main() {
         vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
         vec2 sp = uv * uView;
-        vec2 dp = floor(sp * uDpr);
 
         // Keep the paper and ink grain anchored to the moving page.
         vec2 spInk = sp + vec2(-uCamX, uScrollY);
@@ -666,8 +664,10 @@ function initWebGL(canvas: HTMLCanvasElement, ring: boolean) {
         vec2 warpArt = vec2(vn(spInk * 0.36 + 3.1) - 0.5, vn(spInk * 0.36 + 11.7) - 0.5) * 1.15;
         vec2 warpText = vec2(vn(spInk * 0.85 + 3.1) - 0.5, vn(spInk * 0.85 + 11.7) - 0.5) * 0.46;
 
-        vec2 inkUv = uv + vec2(0.0, uRing);
-        vec4 textSample = texture2D(uInk, inkUv + warpText * px);
+        // The ring texture wraps at the viewport edges, so keep samples inside them.
+        vec2 edgeUv = 0.5 / (uView * uDpr);
+        vec2 ringUv = vec2(0.0, uRing);
+        vec4 textSample = texture2D(uInk, clamp(uv + warpText * px, edgeUv, 1.0 - edgeUv) + ringUv);
         float textA = textSample.a;
         float textR = textSample.r / max(textA, 0.001);
         float textG = textSample.g / max(textA, 0.001);
@@ -675,7 +675,7 @@ function initWebGL(canvas: HTMLCanvasElement, ring: boolean) {
                      * smoothstep(0.45, 0.85, textR)
                      * (1.0 - smoothstep(0.45, 0.85, textG));
 
-        vec4 sampleInk = isText > 0.35 ? textSample : texture2D(uInk, inkUv + warpArt * px);
+        vec4 sampleInk = isText > 0.35 ? textSample : texture2D(uInk, clamp(uv + warpArt * px, edgeUv, 1.0 - edgeUv) + ringUv);
         float a = sampleInk.a;
         float sampleR = sampleInk.r / max(a, 0.001);
         float sampleB = sampleInk.b / max(a, 0.001);
@@ -731,16 +731,6 @@ function initWebGL(canvas: HTMLCanvasElement, ring: boolean) {
         float k = clamp(max(cov, stray * 0.62), 0.0, 1.0);
         vec3 col = mix(paper, ink, k);
 
-        // Physical recessed matte frame bezel ("marco")
-        float d = min(min(sp.x, uView.x - sp.x), min(sp.y, uView.y - sp.y));
-        float F = uFrameW;
-        float inside = smoothstep(F - 0.5, F + 0.5, d);
-        vec3 frameCol = uPaper * 0.42;
-        frameCol *= 1.0 + (h21(dp + 61.0) - 0.5) * 0.08;
-        frameCol += uPaper * 0.24 * (1.0 - smoothstep(0.0, 1.4, abs(d - (F - 1.5))));
-        col *= 1.0 - 0.38 * exp(-max(d - F, 0.0) / 6.0) * inside;
-        col = mix(frameCol, col, inside);
-
         gl_FragColor = vec4(col, 1.0);
       }
     `;
@@ -789,7 +779,6 @@ function initWebGL(canvas: HTMLCanvasElement, ring: boolean) {
       uReveal: gl.getUniformLocation(prog, 'uReveal'),
       uPaper: gl.getUniformLocation(prog, 'uPaper'),
       uInkCol: gl.getUniformLocation(prog, 'uInkCol'),
-      uFrameW: gl.getUniformLocation(prog, 'uFrameW'),
     };
     gl.uniform1i(locs.uInk, 0);
     gl.uniform3fv(locs.uPaper, PAPER_RGB);
@@ -975,20 +964,15 @@ export function initEinkScene() {
     rafId: 0,
   };
 
-  function getFrameWidth(w: number) {
-    return w < 768 ? 10 : Math.min(18, Math.max(12, Math.round(w * 0.012)));
-  }
-
   // Align large cached copies so Firefox can move them without resampling every pixel.
   function cachePosition(value: number) {
     return isGecko ? Math.round(value * state.dpr) / state.dpr : value;
   }
 
-  function getTreeHeight(h: number, frameW: number, isNarrow: boolean) {
-    const innerH = h - frameW * 2;
+  function getTreeHeight(h: number, isNarrow: boolean) {
     return isNarrow
-      ? Math.min(innerH * 0.84, h - frameW - 108, 780)
-      : Math.min(innerH * 0.9, 1080);
+      ? Math.min(h * 0.84, h - 108, 780)
+      : Math.min(h * 0.9, 1080);
   }
 
   function openTreeOffset(w: number) {
@@ -1069,12 +1053,9 @@ export function initEinkScene() {
       branchLayerCanvas.width !== targetW ||
       branchLayerCanvas.height !== targetH
     ) {
-      const frameW = getFrameWidth(w);
       const isNarrow = w < 768;
-      const sy = getTreeHeight(h, frameW, isNarrow) / 366;
+      const sy = getTreeHeight(h, isNarrow) / 366;
       const bladeScale = Math.max(0.95, Math.min(1.65, sy));
-
-      document.documentElement.style.setProperty('--eink-bezel', `${frameW}px`);
 
       const viewportChanged = w !== state.w || h !== state.h || dpr !== state.dpr || !state.landscape;
       state.scrollPad = scrollPad;
@@ -1119,14 +1100,13 @@ export function initEinkScene() {
   ): LandscapeLayout {
     const { w, h } = state;
     const isNarrow = w < 768;
-    const frameW = getFrameWidth(w);
-    const baseY = h - frameW - 3;
+    const baseY = h - 3;
     const cx = w * 0.5 + camX;
 
     // Proportional scaling for a grand, wide, full-crowned Kindle-style storybook tree
-    const treeH = getTreeHeight(h, frameW, isNarrow);
+    const treeH = getTreeHeight(h, isNarrow);
     const sy = treeH / 366;
-    const sx = isNarrow ? Math.min(sy * 0.86, (w - frameW * 2) / 380) : Math.min(sy * 0.88, w / 760);
+    const sx = isNarrow ? Math.min(sy * 0.86, w / 380) : Math.min(sy * 0.88, w / 760);
     const spread = isNarrow ? 0.8 : 1.18;
     const canopyScale = Math.min(sx * (isNarrow ? 0.96 : 1.24), (sx + sy) * 0.58);
     const catScaleBase = Math.min(sy * 0.88, sx * 1.06);
@@ -1141,7 +1121,7 @@ export function initEinkScene() {
     const catGrassT = clamp01(progress / 0.16);
     const meadowT = clamp01((progress - 0.33) / 0.34);
 
-    // 1. Panoramic meadow & wildflower stalks along the bottom bezel (pans smoothly with camX)
+    // 1. Panoramic meadow & wildflower stalks along the bottom edge (pans smoothly with camX)
     drawMeadow(ctx, w, baseY, meadowT, sy, camX, cat2X, catGrassT);
 
     // 2. Thick, sturdy, gently curving storybook trunk rising to the primary crown fork (~48% of treeH)
@@ -1382,6 +1362,8 @@ export function initEinkScene() {
     ] as const;
 
     const anchors = {} as Record<BranchId, BranchAnchor>;
+    // Keep labels off the window edge.
+    const labelInset = isNarrow ? 10 : 16;
     for (const [i, blotch] of coverBlotches.entries()) {
       const dir = blotch.side === 'left' ? -1 : 1;
       const parent = backClusters.find(cl => cl.seed === blotch.parentSeed)!;
@@ -1399,8 +1381,8 @@ export function initEinkScene() {
       const labelX = x + dir * (radius + 5);
       anchors[blotch.id] = {
         leafBase: { x, y },
-        x: dir > 0 ? Math.min(labelX, camX + w - frameW - blotch.labelSpace)
-          : Math.max(labelX, camX + frameW + blotch.labelSpace),
+        x: dir > 0 ? Math.min(labelX, camX + w - labelInset - blotch.labelSpace)
+          : Math.max(labelX, camX + labelInset + blotch.labelSpace),
         y,
         side: blotch.side,
         labelReveal: clamp01((progress - start - 0.06) / 0.11),
@@ -1470,7 +1452,7 @@ export function initEinkScene() {
     const radius = 21 * scale;
     // Keep the spray on the tree's side of the reading column as the camera pans.
     const sheetWidth = Math.min(w * 0.46, 640);
-    const gutter = getFrameWidth(w) + Math.max(24, Math.min(56, w * 0.038));
+    const gutter = Math.max(24, Math.min(56, w * 0.038));
     const finalX = x - state.camX - dir * openTreeOffset(w);
     const available = (dir > 0 ? w - finalX : finalX) - gutter - sheetWidth;
     const reach = w < 768 ? 39 * scale : Math.max(0, Math.min(62 * scale, available - radius - 16));
@@ -1508,10 +1490,9 @@ export function initEinkScene() {
   function ensureSceneCache() {
     if (!state.sceneCacheDirty && state.landscape) return;
     const { w, h, dpr, scenePad, meadowStripH } = state;
-    const frameW = getFrameWidth(w);
-    const baseY = h - frameW - 3;
+    const baseY = h - 3;
     const isNarrow = w < 768;
-    const sy = getTreeHeight(h, frameW, isNarrow) / 366;
+    const sy = getTreeHeight(h, isNarrow) / 366;
 
     // 1. Cache the grown tree, twigs and meadow at camX = 0.
     sceneCacheCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1621,7 +1602,6 @@ export function initEinkScene() {
     revealActive = false,
     areas: Rect[] | null = null,
   ) {
-    const frameW = getFrameWidth(state.w);
     if (webgl) {
       const { gl, prog, tex, locs } = webgl;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -1674,7 +1654,6 @@ export function initEinkScene() {
       gl.uniform1f(locs.uRing, (scrollY - state.ringY) / state.h);
       gl.uniform1f(locs.uTextAlpha, clamp01(textAlpha));
       gl.uniform4f(locs.uReveal, revealFrontY + state.scrollPad, revealFeather, revealMinY + state.scrollPad, revealActive ? 1.0 : 0.0);
-      gl.uniform1f(locs.uFrameW, frameW);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     } else {
       const ctx2d = canvas.getContext('2d');
@@ -1686,9 +1665,6 @@ export function initEinkScene() {
       ctx2d.globalAlpha = 0.85;
       ctx2d.drawImage(inkCanvas, 0, 0);
       ctx2d.restore();
-      ctx2d.strokeStyle = '#141316';
-      ctx2d.lineWidth = frameW * 2 * state.dpr;
-      ctx2d.strokeRect(0, 0, canvas.width, canvas.height);
     }
   }
 
@@ -2386,7 +2362,7 @@ export function initEinkScene() {
     const isPanning = Boolean(state.openingGlide) || state.camX !== xTarget || state.camY !== state.camTargetY;
     if (wasMoving && !isPanning) state.dirty = true;
     if (state.panels.length) {
-      // DOM images, selection and link hit areas travel with the ink. The back control stays in its bezel.
+      // DOM images, selection and link hit areas travel with the ink. The back control stays pinned at the top.
       const dx = state.camX - state.camTargetX;
       const dy = state.camY - state.camTargetY;
       const translation = dx || dy ? `${dx.toFixed(2)}px ${dy.toFixed(2)}px` : '';
@@ -2487,7 +2463,7 @@ export function initEinkScene() {
         const snap = (value: number, round: (n: number) => number) => round(value * state.dpr) / state.dpr;
         // The soil is left out while the page is at the top.
         if (scrollY > 0 !== state.inkScrollY! > 0) {
-          rects.push([0, snap(state.h - getFrameWidth(state.w) - 3 - scrollY, Math.floor), state.w, state.h]);
+          rects.push([0, snap(state.h - 3 - scrollY, Math.floor), state.w, state.h]);
         }
         if ((catsMoving || state.catsPainted) && state.landscape) {
           for (const cat of [state.landscape.perch, state.landscape.ground]) {
@@ -2518,7 +2494,7 @@ export function initEinkScene() {
         anchors = landscape.anchors;
       } else {
         ensureSceneCache();
-        const groundY = state.h - getFrameWidth(state.w) - 3 - scrollY;
+        const groundY = state.h - 3 - scrollY;
         if (scrollY > 0 || pad) drawUnderground(groundY);
         inkCtx.drawImage(
           sceneCacheCanvas,
@@ -2596,10 +2572,9 @@ export function initEinkScene() {
 
       // Smoothly clear overhanging twigs behind the open reading column while keeping the panoramic meadow continuous
       if (state.veilAlpha > 0.01) {
-        const frameW = getFrameWidth(state.w);
-        const baseY = state.h - frameW - 3 - scrollY;
+        const baseY = state.h - 3 - scrollY;
         const isNarrow = state.w < 768;
-        const sy = getTreeHeight(state.h, frameW, isNarrow) / 366;
+        const sy = getTreeHeight(state.h, isNarrow) / 366;
         const activeSide = state.veilSide;
 
         inkCtx.save();
@@ -2609,7 +2584,7 @@ export function initEinkScene() {
         inkCtx.clip();
         inkCtx.globalCompositeOperation = 'destination-out';
         if (isNarrow && activeSide !== 'contact') {
-          const margin = frameW + 20;
+          const margin = 20;
           const edge = activeSide === 'right' ? 0 : state.w;
           const inside = activeSide === 'right' ? margin : state.w - margin;
           const grad = inkCtx.createLinearGradient(edge, 0, inside, 0);

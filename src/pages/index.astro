@@ -233,7 +233,6 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
 
 <Layout eink>
   <EinkFilter />
-  <script is:inline>document.documentElement.classList.add('ink-interactive');</script>
   <section class="ink-cover" aria-labelledby="intro-title">
     <div class="ink-intro">
       <h1 id="intro-title">Katrina Tantay</h1>
@@ -647,7 +646,6 @@ const getCoverUrl = (book: { isbn: string; coverUrl?: string }) =>
   </section>
 
   </div>
-  <div class="eink-frame-lip" aria-hidden="true"></div>
 </Layout>
 
 <script>
