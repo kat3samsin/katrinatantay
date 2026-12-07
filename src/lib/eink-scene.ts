@@ -48,6 +48,8 @@ interface TypingRun {
 
 const BRANCH_IDS = ['work', 'projects', 'writing', 'library', 'about', 'homepages'] as const;
 type BranchId = (typeof BRANCH_IDS)[number];
+// Left, top, right and bottom in CSS pixels.
+type Rect = [number, number, number, number];
 
 const LOAD_DURATION_MS = 3500;
 const PAPER_RGB: [number, number, number] = [42 / 255, 40 / 255, 44 / 255];
@@ -582,16 +584,19 @@ function drawFoliageCluster(
   ctx.restore();
 }
 
-function initWebGL(canvas: HTMLCanvasElement) {
+function initWebGL(canvas: HTMLCanvasElement, ring: boolean) {
   try {
-    const gl = canvas.getContext('webgl', {
+    const options: WebGLContextAttributes = {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
       powerPreference: 'default',
-    });
+    };
+    const gl = (ring && canvas.getContext('webgl2', options)) || canvas.getContext('webgl', options);
     if (!gl) return null;
+    // WebGL2 can wrap a non-power-of-two texture, so scrolling can reuse it as a ring.
+    const gl2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext ? gl : null;
 
     const vsSrc = `
       attribute vec2 aPos;
@@ -610,6 +615,7 @@ function initWebGL(canvas: HTMLCanvasElement) {
       uniform vec2 uPar;
       uniform float uCamX;
       uniform float uScrollY;
+      uniform float uRing;
       uniform float uTextAlpha;
       uniform vec4 uReveal;
       uniform vec3 uPaper;
@@ -660,7 +666,8 @@ function initWebGL(canvas: HTMLCanvasElement) {
         vec2 warpArt = vec2(vn(spInk * 0.36 + 3.1) - 0.5, vn(spInk * 0.36 + 11.7) - 0.5) * 1.15;
         vec2 warpText = vec2(vn(spInk * 0.85 + 3.1) - 0.5, vn(spInk * 0.85 + 11.7) - 0.5) * 0.46;
 
-        vec4 textSample = texture2D(uInk, uv + warpText * px);
+        vec2 inkUv = uv + vec2(0.0, uRing);
+        vec4 textSample = texture2D(uInk, inkUv + warpText * px);
         float textA = textSample.a;
         float textR = textSample.r / max(textA, 0.001);
         float textG = textSample.g / max(textA, 0.001);
@@ -668,7 +675,7 @@ function initWebGL(canvas: HTMLCanvasElement) {
                      * smoothstep(0.45, 0.85, textR)
                      * (1.0 - smoothstep(0.45, 0.85, textG));
 
-        vec4 sampleInk = isText > 0.35 ? textSample : texture2D(uInk, uv + warpArt * px);
+        vec4 sampleInk = isText > 0.35 ? textSample : texture2D(uInk, inkUv + warpArt * px);
         float a = sampleInk.a;
         float sampleR = sampleInk.r / max(a, 0.001);
         float sampleB = sampleInk.b / max(a, 0.001);
@@ -768,7 +775,7 @@ function initWebGL(canvas: HTMLCanvasElement) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl2 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
 
     const locs = {
       uInk: gl.getUniformLocation(prog, 'uInk'),
@@ -777,6 +784,7 @@ function initWebGL(canvas: HTMLCanvasElement) {
       uPar: gl.getUniformLocation(prog, 'uPar'),
       uCamX: gl.getUniformLocation(prog, 'uCamX'),
       uScrollY: gl.getUniformLocation(prog, 'uScrollY'),
+      uRing: gl.getUniformLocation(prog, 'uRing'),
       uTextAlpha: gl.getUniformLocation(prog, 'uTextAlpha'),
       uReveal: gl.getUniformLocation(prog, 'uReveal'),
       uPaper: gl.getUniformLocation(prog, 'uPaper'),
@@ -792,7 +800,7 @@ function initWebGL(canvas: HTMLCanvasElement) {
       gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
       gl.getParameter(gl.MAX_VIEWPORT_DIMS)[1],
     );
-    return { gl, prog, tex, locs, maxCanvasHeight };
+    return { gl, gl2, prog, tex, locs, maxCanvasHeight };
   } catch {
     return null;
   }
@@ -884,8 +892,14 @@ export function initEinkScene() {
   if (!foundMeadowCacheCtx) return;
   const meadowCacheCtx: CanvasRenderingContext2D = foundMeadowCacheCtx;
   const soilBands = new Map<number, HTMLCanvasElement>();
+  // Uploading part of a large canvas costs as much as the whole canvas, so copy the part out first.
+  const patchCanvas = document.createElement('canvas');
+  const foundPatchCtx = patchCanvas.getContext('2d', layerOptions);
+  if (!foundPatchCtx) return;
+  const patchCtx: CanvasRenderingContext2D = foundPatchCtx;
 
-  const webgl = initWebGL(canvas);
+  // Firefox paints these layers in software, too slowly to repaint the whole ink on every scroll frame.
+  const webgl = initWebGL(canvas, isGecko);
   if (webgl) {
     // Let WebGL paint the porous e-ink cover text while semantic DOM elements remain interactive
     document.documentElement.classList.add('eink-text-gl');
@@ -947,6 +961,9 @@ export function initEinkScene() {
     lastScrollY: window.scrollY,
     scrollPad: 0,
     sheetScrollY: 0,
+    inkScrollY: null as number | null,
+    ringY: 0,
+    catsPainted: false,
     panels: initialPanels,
     panelTranslation: '',
     parX: 0,
@@ -1008,6 +1025,12 @@ export function initEinkScene() {
   }
 
   function requestDraw() {
+    state.inkScrollY = null;
+    requestScrollDraw();
+  }
+
+  // A pure scroll keeps the ink texture, so the next frame paints only the uncovered rows.
+  function requestScrollDraw() {
     state.dirty = true;
     if (!state.rafId) {
       state.lastTick = performance.now();
@@ -1082,6 +1105,7 @@ export function initEinkScene() {
       state.sceneCacheDirty = true;
       state.texW = 0;
       state.texH = 0;
+      state.inkScrollY = null;
       if (viewportChanged) updateCamTarget(false);
       state.branchTextDirty = true;
       state.dirty = true;
@@ -1595,6 +1619,7 @@ export function initEinkScene() {
     revealFeather = 75,
     revealMinY = 0,
     revealActive = false,
+    areas: Rect[] | null = null,
   ) {
     const frameW = getFrameWidth(state.w);
     if (webgl) {
@@ -1607,8 +1632,35 @@ export function initEinkScene() {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, inkCanvas);
         state.texW = inkCanvas.width;
         state.texH = inkCanvas.height;
+        state.ringY = scrollY;
+      } else if (areas && webgl.gl2) {
+        // The texture wraps vertically. Copy the repainted areas to where the page puts them.
+        const gl2 = webgl.gl2;
+        const rows = inkCanvas.height;
+        for (const area of areas) {
+          const [left, top, right, bottom] = area.map(value => Math.round(value * state.dpr));
+          const width = right - left;
+          const count = bottom - top;
+          const offset = top + Math.round((scrollY - state.ringY) * state.dpr);
+          if (patchCanvas.width !== width || patchCanvas.height !== count) {
+            patchCanvas.width = width;
+            patchCanvas.height = count;
+          } else {
+            patchCtx.clearRect(0, 0, width, count);
+          }
+          patchCtx.drawImage(inkCanvas, left, top, width, count, 0, 0, width, count);
+          for (let done = 0; done < count;) {
+            const at = (((offset + done) % rows) + rows) % rows;
+            const n = Math.min(count - done, rows - at);
+            gl2.pixelStorei(gl2.UNPACK_SKIP_ROWS, done);
+            gl2.texSubImage2D(gl2.TEXTURE_2D, 0, left, at, width, n, gl2.RGBA, gl2.UNSIGNED_BYTE, patchCanvas);
+            done += n;
+          }
+        }
+        gl2.pixelStorei(gl2.UNPACK_SKIP_ROWS, 0);
       } else {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, inkCanvas);
+        state.ringY = scrollY;
       }
       gl.uniform2f(locs.uView, state.w, state.h + 2 * state.scrollPad);
       gl.uniform1f(locs.uDpr, state.dpr);
@@ -1619,6 +1671,7 @@ export function initEinkScene() {
       );
       gl.uniform1f(locs.uCamX, state.camX);
       gl.uniform1f(locs.uScrollY, scrollY - state.scrollPad);
+      gl.uniform1f(locs.uRing, (scrollY - state.ringY) / state.h);
       gl.uniform1f(locs.uTextAlpha, clamp01(textAlpha));
       gl.uniform4f(locs.uReveal, revealFrontY + state.scrollPad, revealFeather, revealMinY + state.scrollPad, revealActive ? 1.0 : 0.0);
       gl.uniform1f(locs.uFrameW, frameW);
@@ -1938,7 +1991,8 @@ export function initEinkScene() {
             link.classList.contains('text-link') || link.matches('.writing-article__body a')
               ? r.bottom - 1
               : r.top + r.height * 0.5 + 10;
-          drawHandUnderline(ctx, r.left, lineY, r.width, Math.round(r.left + r.top) + 17);
+          // Seed from the page position so an underline keeps its wobble while it scrolls.
+          drawHandUnderline(ctx, r.left, lineY, r.width, Math.round(r.left + r.top + window.scrollY) + 17);
         }
       }
     });
@@ -2079,7 +2133,7 @@ export function initEinkScene() {
         parent.closest('a') === state.hoveredBranchEl &&
         parent.closest('.post-item h3, .project-row > h3')
       ) {
-        drawHandUnderline(ctx, pr.left, pr.bottom + 1, pr.width, Math.round(pr.top) + 31);
+        drawHandUnderline(ctx, pr.left, pr.bottom + 1, pr.width, Math.round(pr.top + window.scrollY) + 31);
       }
 
       ctx.restore();
@@ -2419,6 +2473,44 @@ export function initEinkScene() {
       }
       inkCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, pad * state.dpr);
 
+      const isAnimating = isGrowing || isPanning || isVeilMoving || isBlooming || isCoverFading ||
+        isParMoving || isBranchFading || isBranchTyping;
+      const rowStep = state.inkScrollY === null ? NaN : (scrollY - state.inkScrollY) * state.dpr;
+      const scrollStep = Math.round(rowStep) / state.dpr;
+      // Repaint everything unless only the page (by whole device pixels) and the cats moved since a still frame.
+      let areas: Rect[] | null = null;
+      if (
+        webgl?.gl2 && state.selectedBranch && !pad && !isAnimating && Math.abs(scrollStep) < state.h &&
+        Math.abs(rowStep - Math.round(rowStep)) < 0.01 && Number.isInteger(state.h * state.dpr)
+      ) {
+        const rects: Rect[] = [scrollStep > 0 ? [0, state.h - scrollStep, state.w, state.h] : [0, 0, state.w, -scrollStep]];
+        const snap = (value: number, round: (n: number) => number) => round(value * state.dpr) / state.dpr;
+        // The soil is left out while the page is at the top.
+        if (scrollY > 0 !== state.inkScrollY! > 0) {
+          rects.push([0, snap(state.h - getFrameWidth(state.w) - 3 - scrollY, Math.floor), state.w, state.h]);
+        }
+        if ((catsMoving || state.catsPainted) && state.landscape) {
+          for (const cat of [state.landscape.perch, state.landscape.ground]) {
+            // drawSeatedCat clips each cat to 135 units either side, 178 above its seat and 180 below.
+            const x = cat.x + state.camX;
+            const y = cat.y - scrollY;
+            rects.push([
+              snap(x - 135 * cat.scale, Math.floor), snap(y - 178 * cat.scale, Math.floor),
+              snap(x + 135 * cat.scale, Math.ceil), snap(y + 180 * cat.scale, Math.ceil),
+            ]);
+          }
+        }
+        areas = rects
+          .map(([x0, y0, x1, y1]): Rect => [Math.max(0, x0), Math.max(0, y0), Math.min(state.w, x1), Math.min(state.h, y1)])
+          .filter(([x0, y0, x1, y1]) => x1 > x0 && y1 > y0);
+      }
+      if (areas) {
+        inkCtx.save();
+        inkCtx.beginPath();
+        for (const [x0, y0, x1, y1] of areas) inkCtx.rect(x0, y0, x1 - x0, y1 - y0);
+        inkCtx.clip();
+      }
+
       let anchors: Record<BranchId, BranchAnchor>;
       if (isGrowing) {
         const landscape = drawLandscape(inkCtx, rawP, state.camX);
@@ -2591,7 +2683,10 @@ export function initEinkScene() {
         const revealT = easeGlide(clamp01((branchElapsed - state.revealStartMs) / state.revealDurMs));
         revealFrontY = lerp(state.heroBottomY - revealFeather, state.h + revealFeather + 24, revealT);
       }
-      presentFrame(shaderTextAlpha, scrollY, revealFrontY, revealFeather, state.heroBottomY, revealActive);
+      if (areas) inkCtx.restore();
+      presentFrame(shaderTextAlpha, scrollY, revealFrontY, revealFeather, state.heroBottomY, revealActive, areas);
+      state.inkScrollY = isAnimating ? null : scrollY;
+      state.catsPainted = catsMoving;
     }
 
     // Paint one final frame in the resting pose before going idle.
@@ -2748,7 +2843,8 @@ export function initEinkScene() {
         state.lastScrollY = y;
         // The current strip scrolls with the DOM. Recenter it before either edge is exposed.
         if (!state.scrollPad || Math.abs(y - state.sheetScrollY) >= state.scrollPad * 0.25) {
-          requestBranchRedraw();
+          state.branchTextDirty = true;
+          requestScrollDraw();
         }
       }
     },
